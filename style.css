@@ -54,7 +54,7 @@ a{color:#7cc4ff;text-decoration:none}
 .word{font-size:34px;font-weight:800;letter-spacing:14px;padding-right:14px;
   animation:wordIn 1.1s .3s var(--ease) both}
 @keyframes wordIn{from{opacity:0;letter-spacing:34px}to{opacity:1;letter-spacing:14px}}
-.tag{color:var(--muted);font-size:13.5px;animation:fadeUp .9s .8s var(--ease) both}
+.tag{color:var(--muted);font-size:13.5px;text-align:center;max-width:min(560px,84vw);line-height:1.7;padding:0 10px;animation:fadeUp .9s .8s var(--ease) both}
 .press{margin-top:14px;font-size:14px;color:#dfe7f0;padding:11px 26px;border-radius:999px;
   background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);
   animation:fadeUp .8s 1.15s var(--ease) both, glowPulse 2.6s 1.6s ease-in-out infinite}
@@ -254,6 +254,9 @@ a{color:#7cc4ff;text-decoration:none}
 }
 
 @media (max-width:480px){
+  .word{font-size:26px;letter-spacing:9px;padding-right:9px}
+  .mark{width:78px;height:78px;border-radius:22px}
+  .mark span{font-size:38px}
   #topbar{padding:10px 10px 0;gap:6px}
   #aboutBtn{display:none}
   #battText{display:none}
