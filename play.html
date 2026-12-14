@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>اللعبة</title>
+<style>
+  html,body{margin:0;height:100%;background:#05070a;overflow:hidden;
+    font-family:"Segoe UI","Noto Sans Arabic",system-ui,sans-serif;color:#fff}
+  #game{position:absolute;inset:0;display:flex}
+  #game > div{width:100%!important;height:100%!important}
+  #load{position:absolute;inset:0;display:grid;place-items:center;text-align:center;
+    background:radial-gradient(60% 60% at 50% 40%,#12203a,#05070a);z-index:9;padding:24px}
+  #load h3{margin:0 0 8px;font-size:18px;font-weight:700}
+  #load p{margin:0;color:#93a1b3;font-size:13px;line-height:1.7}
+  .spin{width:34px;height:34px;border-radius:50%;border:3px solid rgba(255,255,255,.18);
+    border-top-color:#3b82f6;margin:0 auto 16px;animation:sp 900ms linear infinite}
+  @keyframes sp{to{transform:rotate(360deg)}}
+  #err{display:none;margin-top:14px;color:#ffb4b4;font-size:12.5px}
+</style>
+</head>
+<body>
+<div id="game"></div>
+<div id="load">
+  <div>
+    <div class="spin"></div>
+    <h3 id="loadTitle">بجهّز اللعبة…</h3>
+    <p>أول تحميل بياخد شوية وقت — بعد كده بيفتح بسرعة.</p>
+    <p id="err"></p>
+  </div>
+</div>
+<script src="data.js"></script>
+<script>
+(function () {
+  var id = new URLSearchParams(location.search).get('g');
+  var g = GAMES.filter(function (x) { return x.id === id; })[0] || GAMES[0];
+  var S = SYSTEMS[g.sys];
+  document.getElementById('loadTitle').textContent = 'بجهّز ' + g.title + '…';
+  document.title = g.title;
+
+  window.EJS_player = '#game';
+  window.EJS_core = S.core;
+  window.EJS_gameUrl = g.rom;
+  window.EJS_gameName = g.id;
+  window.EJS_gameID = 1 + GAMES.map(function (x) { return x.id; }).indexOf(g.id);
+  window.EJS_pathtodata = 'https://cdn.emulatorjs.org/stable/data/';
+  window.EJS_color = '#3b82f6';
+  window.EJS_backgroundColor = '#05070a';
+  window.EJS_startOnLoaded = false;
+  window.EJS_browserMode = 'desktop';
+  window.EJS_defaultOptions = { 'virtual-gamepad': 'disabled' };
+  window.EJS_Buttons = {
+    gamepad: false, cheat: false, screenRecord: false,
+    saveSavFiles: false, loadSavFiles: false, cacheManager: false, exitEmulation: false
+  };
+  window.EJS_ready = function () {
+    var l = document.getElementById('load');
+    if (l) l.style.display = 'none';
+  };
+
+  var pressed = {};
+  window.__inject = function (i, v) {
+    pressed[i] = v;
+    var em = window.EJS_emulator;
+    if (!em || !em.gameManager) return;
+    try { em.gameManager.simulateInput(0, i, v); } catch (e) {}
+  };
+  window.addEventListener('message', function (e) {
+    var d = e.data;
+    if (d && d.t === 'btn') window.__inject(d.i, d.v);
+  });
+
+  setTimeout(function () {
+    if (!window.EJS_emulator) {
+      var err = document.getElementById('err');
+      if (err) {
+        err.style.display = 'block';
+        err.textContent = 'مش قادر أحمّل محرّك المحاكاة من الإنترنت. اتأكد من الاتصال و أعد تحميل الصفحة.';
+      }
+    }
+  }, 25000);
+})();
+</script>
+<script src="https://cdn.emulatorjs.org/stable/data/loader.js"></script>
+</body>
+</html>

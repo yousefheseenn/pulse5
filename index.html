@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
+<meta name="theme-color" content="#05070c">
+<title>PULSE 5 — كونسول في المتصفح</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="glow"></div>
+<div id="grain"></div>
+
+<div id="boot">
+  <div class="logo"><span class="mark">5</span><span class="word">PULSE</span></div>
+  <p>اضغط في أي مكان للبدء</p>
+  <div class="hint">كونسول في المتصفح — التابلت شاشة، والموبايل دراع</div>
+</div>
+
+<div id="app">
+  <header id="topbar">
+    <div class="who">
+      <div class="avatar">ي</div>
+      <div><b>يوسف</b><span>لاعب ١</span></div>
+    </div>
+    <div class="tools">
+      <button class="pill" id="pairBtn"><span class="dot"></span><span id="pairBtnText">اربط الموبايل</span></button>
+      <button class="pill" id="settingsBtn">الإعدادات</button>
+      <button class="pill" id="aboutBtn">عن الموقع</button>
+      <span id="clock">--:--</span>
+    </div>
+  </header>
+
+  <section id="stage">
+    <div id="headline">
+      <h1 id="rowLabel">—</h1>
+      <p id="subLabel"></p>
+    </div>
+    <div id="chips"></div>
+    <div id="rail"></div>
+  </section>
+
+  <footer id="hints">
+    <span><span class="key">◀</span><span class="key">▶</span> تنقّل</span>
+    <span><b>✕</b> اختيار</span>
+    <span><b>○</b> رجوع</span>
+    <span>من الموبايل: بعد ما تربطه</span>
+  </footer>
+</div>
+
+<!-- تفاصيل اللعبة -->
+<div class="sheet" id="detail">
+  <div class="card">
+    <div id="dArt">🎮</div>
+    <div>
+      <h2 id="dTitle"></h2>
+      <p id="dSub"></p>
+      <div class="facts">
+        <div>النظام<br><b id="dSys"></b></div>
+        <div>النوع<br><b id="dGenre"></b></div>
+        <div>السنة<br><b id="dYear"></b></div>
+        <div>اللاعبين<br><b id="dPlayers"></b></div>
+        <div>المطوّر<br><b id="dBy"></b></div>
+        <div>الترخيص<br><b id="dLic"></b></div>
+      </div>
+      <div class="actions">
+        <button class="btn primary" id="playBtn">ابدأ اللعب</button>
+        <button class="btn ghost" id="pairBtn2">اربط الموبايل كدراع</button>
+        <a class="btn ghost" id="srcBtn" target="_blank" rel="noopener">المصدر</a>
+        <button class="btn ghost" id="closeDetail">رجوع</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ربط الموبايل -->
+<div class="sheet" id="pair">
+  <div class="card">
+    <h2>الموبايل يبقى الدراع</h2>
+    <p class="sub">صوّر الكود بكاميرا الموبايل، أو افتح اللينك تحت و اكتب الكود</p>
+    <div id="qr"></div>
+    <div id="codeText">------</div>
+    <p id="pairStatus">جاري التشغيل…</p>
+    <p id="pairUrl"></p>
+    <div class="actions" style="justify-content:center">
+      <button class="btn ghost small" id="newCode">كود جديد</button>
+      <button class="btn ghost small" id="closePair">إغلاق</button>
+    </div>
+  </div>
+</div>
+
+<!-- الإعدادات -->
+<div class="sheet" id="settings">
+  <div class="card">
+    <h2 style="margin:0 0 10px">الإعدادات</h2>
+    <div class="row"><span>أصوات الواجهة</span><button class="switch on" id="swSound"></button></div>
+    <div class="row"><span>اهتزاز الموبايل مع الأزرار</span><button class="switch on" id="swVibe"></button></div>
+    <div class="row"><span>حالة الدراع</span><b id="setPadState">مش متوصل</b></div>
+    <div class="row"><span>عدد الألعاب</span><b id="setCount"></b></div>
+    <div class="actions" style="margin-top:18px">
+      <button class="btn ghost" id="closeSettings">إغلاق</button>
+    </div>
+  </div>
+</div>
+
+<div id="frameWrap"><iframe id="frame" allow="autoplay; fullscreen; gamepad" title="اللعبة"></iframe></div>
+<button id="exitBtn">✕ خروج من اللعبة</button>
+<div id="padState">الدراع: متوصل</div>
+<div id="toast"></div>
+
+<script src="qrcode.min.js"></script>
+<script src="peerjs.min.js"></script>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
