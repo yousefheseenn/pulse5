@@ -62,7 +62,8 @@ const GAMES = [
     by: 'Luis Montes (monteslu)', lic: 'MIT', licUrl: 'https://github.com/monteslu/retro-homebrew-games/blob/main/LICENSE',
     basis: 'الريبو مرخّص MIT: بيسمح بالاستخدام و النسخ و التوزيع مع إرفاق نص الترخيص و حقوق النشر.',
     src: 'https://github.com/monteslu/retro-homebrew-games',
-    g1: '#b91c1c', g2: '#1f2937', glyph: '🧩' }
+    g1: '#b91c1c', g2: '#1f2937', glyph: '🧩' },
+
   { id: 'blindjump', title: 'Blind Jump', ar: 'القفزة العمياء', sys: 'gba',
     rom: 'blindjump.gba', genre: 'أكشن و مغامرة', year: 2021, players: 'لاعب واحد',
     by: 'Evan Bowman', lic: 'MIT', licUrl: 'https://github.com/evanbowman/blind-jump-portable/blob/master/LICENSE',
