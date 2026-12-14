@@ -9,6 +9,7 @@
     font-family:"Segoe UI","Noto Sans Arabic",system-ui,sans-serif;color:#fff}
   #game{position:absolute;inset:0;display:flex}
   #game > div{width:100%!important;height:100%!important}
+  #web{width:100%;height:100%;border:0;display:block;background:#05070a}
   #load{position:absolute;inset:0;display:grid;place-items:center;text-align:center;
     background:radial-gradient(60% 60% at 50% 40%,#12203a,#05070a);z-index:9;padding:24px}
   #load h3{margin:0 0 8px;font-size:18px;font-weight:700}
@@ -25,24 +26,49 @@
   <div>
     <div class="spin"></div>
     <h3 id="loadTitle">بجهّز اللعبة…</h3>
-    <p>أول تحميل بياخد شوية وقت — بعد كده بيفتح بسرعة.</p>
+    <p id="loadHint">أول تحميل بياخد شوية وقت — بعد كده بيفتح بسرعة.</p>
     <p id="err"></p>
   </div>
 </div>
-<script src="data.js?v=3"></script>
+<script src="data.js?v=7"></script>
 <script>
 (function () {
   var id = new URLSearchParams(location.search).get('g');
   var g = GAMES.filter(function (x) { return x.id === id; })[0] || GAMES[0];
   var S = SYSTEMS[g.sys];
+  var isWeb = g.sys === 'web';
   document.getElementById('loadTitle').textContent = 'بجهّز ' + g.title + '…';
   document.title = g.title;
 
-  (function sizeGame(){
-    var g = document.getElementById('game');
-    function fit(){ g.style.width = window.innerWidth + 'px'; g.style.height = window.innerHeight + 'px'; }
+  var readySent = false;
+  function ready() {
+    if (readySent) return;
+    readySent = true;
+    var l = document.getElementById('load');
+    if (l) { l.style.transition = 'opacity .35s ease'; l.style.opacity = '0'; setTimeout(function () { l.style.display = 'none'; }, 360); }
+    try { parent.postMessage({ t: 'ready' }, '*'); } catch (e) {}
+  }
+
+  if (isWeb) {
+    document.getElementById('loadHint').textContent = 'عالم مفتوح 3D — أول تحميل ممكن ياخد 10 ثواني.';
+    var fr = document.createElement('iframe');
+    fr.id = 'web';
+    fr.setAttribute('allow', 'autoplay; fullscreen; gamepad; microphone');
+    fr.src = 'neon/index.html?world=grid&touch=1&extpad=1&autostart=1&v=1';
+    document.getElementById('game').appendChild(fr);
+    fr.addEventListener('load', function () { setTimeout(ready, 1600); });
+    setTimeout(ready, 18000);
+    window.__webKey = function (code, v) {
+      try { fr.contentWindow.postMessage({ t: 'nb', code: code, v: !!v }, '*'); } catch (e) {}
+    };
+    return;
+  }
+
+  (function sizeGame() {
+    var box = document.getElementById('game');
+    function fit() { box.style.width = window.innerWidth + 'px'; box.style.height = window.innerHeight + 'px'; }
     fit();
-    window.addEventListener('resize', function(){ fit(); setTimeout(function(){ try{ if(window.EJS_emulator && EJS_emulator.resizeHandler) EJS_emulator.resizeHandler(); }catch(e){} }, 60); });
+    window.addEventListener('resize', function () { fit(); setTimeout(function () { try { if (window.EJS_emulator && EJS_emulator.resizeHandler) EJS_emulator.resizeHandler(); } catch (e) {} }, 60); });
   })();
   window.EJS_player = '#game';
   window.EJS_core = S.core;
@@ -60,15 +86,9 @@
     gamepad: false, cheat: false, screenRecord: false,
     saveSavFiles: false, loadSavFiles: false, cacheManager: false, exitEmulation: false
   };
-  window.EJS_ready = function () {
-    var l = document.getElementById('load');
-    if (l) { l.style.transition = 'opacity .35s ease'; l.style.opacity = '0'; setTimeout(function () { l.style.display = 'none'; }, 360); }
-    try { parent.postMessage({ t: 'ready' }, '*'); } catch (e) {}
-  };
+  window.EJS_ready = ready;
 
-  var pressed = {};
   window.__inject = function (i, v) {
-    pressed[i] = v;
     var em = window.EJS_emulator;
     if (!em || !em.gameManager) return;
     try { em.gameManager.simulateInput(0, i, v); } catch (e) {}
@@ -87,8 +107,11 @@
       }
     }
   }, 25000);
+
+  var sc = document.createElement('script');
+  sc.src = 'https://cdn.emulatorjs.org/stable/data/loader.js';
+  document.body.appendChild(sc);
 })();
 </script>
-<script src="https://cdn.emulatorjs.org/stable/data/loader.js"></script>
 </body>
 </html>

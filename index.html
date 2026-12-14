@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
 <meta name="theme-color" content="#04060a">
 <title>PULSE 5 — كونسول في المتصفح</title>
-<link rel="stylesheet" href="style.css?v=6">
+<link rel="stylesheet" href="style.css?v=7">
 </head>
 <body>
 <div id="glow"></div>
@@ -116,12 +116,40 @@
 <div id="frameWrap"><iframe id="frame" allow="autoplay; fullscreen; gamepad" title="اللعبة"></iframe></div>
 <button id="exitBtn">✕ خروج من اللعبة</button>
 <div id="padState">الدراع: متوصل</div>
+
+<!-- دراع الشاشة الكبيرة -->
+<div id="tpad" aria-hidden="true">
+  <div class="tp-group tp-left">
+    <button class="tp-sh" data-btn="l2">L2</button>
+    <button class="tp-sh" data-btn="l">L1</button>
+    <div class="tp-dpad">
+      <button class="tp-d" id="tp-up" data-btn="up">▲</button>
+      <button class="tp-d" id="tp-left" data-btn="left">◀</button>
+      <span class="tp-mid"></span>
+      <button class="tp-d" id="tp-right" data-btn="right">▶</button>
+      <button class="tp-d" id="tp-down" data-btn="down">▼</button>
+    </div>
+  </div>
+  <div class="tp-group tp-center">
+    <button class="tp-mini" data-btn="select">Select</button>
+    <button class="tp-mini" data-btn="start">Start</button>
+  </div>
+  <div class="tp-group tp-right">
+    <div class="tp-shrow"><button class="tp-sh" data-btn="r">R1</button><button class="tp-sh" data-btn="r2">R2</button></div>
+    <div class="tp-face">
+      <button class="tp-f" id="tp-tri" data-btn="triangle">△</button>
+      <button class="tp-f" id="tp-cir" data-btn="circle">○</button>
+      <button class="tp-f" id="tp-cro" data-btn="cross">✕</button>
+      <button class="tp-f" id="tp-squ" data-btn="square">□</button>
+    </div>
+  </div>
+</div>
 <div id="toast"></div>
 
-<script src="qrcode.min.js?v=6"></script>
-<script src="peerjs.min.js?v=6"></script>
-<script src="data.js?v=6"></script>
-<script src="mqtt.min.js?v=6"></script>
-<script src="app.js?v=6"></script>
+<script src="qrcode.min.js?v=7"></script>
+<script src="peerjs.min.js?v=7"></script>
+<script src="data.js?v=7"></script>
+<script src="mqtt.min.js?v=7"></script>
+<script src="app.js?v=7"></script>
 </body>
 </html>

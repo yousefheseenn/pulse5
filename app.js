@@ -219,6 +219,7 @@
     $('#detail').classList.remove('on');
     state.detailOpen = false;
     $('#app').classList.remove('ready');
+    updatePad();
     $('#lTitle').textContent = g.title;
     $('#launch').classList.add('on');
     $('#frameWrap').classList.add('on');
@@ -244,6 +245,7 @@
       $('#frameWrap').classList.add('vis');
       $('#exitBtn').classList.add('on');
       $('#padState').classList.toggle('on', state.paired);
+      updatePad();
       setTimeout(function () { toast('لو صوت اللعبة مش شغال، المس الشاشة مرة واحدة'); }, 900);
     }, wait);
   }
@@ -257,6 +259,7 @@
     $('#launch').classList.remove('on');
     $('#exitBtn').classList.remove('on');
     $('#padState').classList.remove('on');
+    updatePad();
     $('#app').classList.add('ready');
     tell(['st', 'menu']);
     sfx.back();
@@ -292,6 +295,7 @@
     $('#padState').textContent = ok ? 'الدراع: متوصل ✓' : 'الدراع: مش متوصل';
     $('#setPadState').textContent = ok ? 'متوصل ✓' : 'مش متوصل';
     $('#pair').classList.toggle('linked', !!ok);
+    updatePad();
     if (ok && !state.wasPaired) { state.wasPaired = true; sfx.link(); }
     if (!ok) state.wasPaired = false;
   }
@@ -381,6 +385,53 @@
     } catch (e) {}
   }
 
+  /* ---------------- ألعاب الويب (عالم مفتوح) ---------------- */
+  var WEBMAP = {
+    up: 'KeyW', down: 'KeyS', left: 'KeyA', right: 'KeyD',
+    cross: 'Space', circle: 'KeyJ', square: 'KeyE', triangle: 'KeyK',
+    l: 'ShiftLeft', r: 'KeyF', l2: 'KeyH', r2: 'KeyQ',
+    start: 'A_start', select: 'KeyM'
+  };
+  function webKey(name, down) {
+    var code = WEBMAP[name]; if (!code) return;
+    var f = $('#frame');
+    try { if (f && f.contentWindow && f.contentWindow.__webKey) f.contentWindow.__webKey(code, down); } catch (e) {}
+  }
+
+  /* ---------------- دراع الشاشة الكبيرة ---------------- */
+  function updatePad() {
+    var el = $('#tpad'); if (!el) return;
+    var show = !!(state.inGame && state.revealed && !state.paired);
+    el.classList.toggle('on', show);
+    el.setAttribute('aria-hidden', show ? 'false' : 'true');
+  }
+  function bindPad() {
+    var el = $('#tpad'); if (!el) return;
+    $$('[data-btn]', el).forEach(function (b) {
+      var name = b.getAttribute('data-btn'), down = false;
+      function press(e) {
+        if (e) e.preventDefault();
+        if (down) return;
+        down = true; b.classList.add('act');
+        onPhoneData(['b', name, 1]);
+      }
+      function release(e) {
+        if (e) e.preventDefault();
+        if (!down) return;
+        down = false; b.classList.remove('act');
+        onPhoneData(['b', name, 0]);
+      }
+      b.addEventListener('pointerdown', function (e) {
+        try { b.setPointerCapture(e.pointerId); } catch (err) {}
+        press(e);
+      });
+      b.addEventListener('pointerup', release);
+      b.addEventListener('pointercancel', release);
+      b.addEventListener('lostpointercapture', release);
+      b.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+    });
+  }
+
   /* ---------------- إدخال الموبايل ---------------- */
   var MAP = {
     nes: { cross: 8, circle: 0 },
@@ -435,6 +486,7 @@
     if (kind === 'b') {
       var name = d[1], down = !!d[2];
       if (state.inGame) {
+        if (state.game && state.game.sys === 'web') { webKey(name, down); return; }
         var idx = gameButton(name);
         if (idx == null) return;
         inject(idx, down ? 1 : 0);
@@ -550,6 +602,7 @@
     initFx();
     setPairStatus('مش متوصل', false);
     bind();
+    bindPad();
   }
   init();
 })();

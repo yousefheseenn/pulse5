@@ -1,5 +1,6 @@
 /* كتالوج الألعاب — كل لعبة هنا ليها ترخيص مكتوب من المصدر الأصلي بيسمح بإعادة توزيع الملف التنفيذي */
 const SYSTEMS = {
+  web:  { name: 'OPEN WORLD', core: 'web',    label: 'عالم مفتوح',               color: '#ff3df2' },
   nes:  { name: 'NES',        core: 'nes',    label: 'نينتندو إنترتينمنت سيستم', color: '#e60012' },
   snes: { name: 'SNES',       core: 'snes',   label: 'سوبر نينتندو',              color: '#8b5cf6' },
   gen:  { name: 'MEGA DRIVE', core: 'segaMD', label: 'سيجا ميجا درايف',           color: '#1f6feb' },
@@ -7,6 +8,13 @@ const SYSTEMS = {
 };
 
 const GAMES = [
+  { id: 'neonbay', title: 'Neon Bay', ar: 'خليج النيون', sys: 'web',
+    rom: '', genre: 'عالم مفتوح / سواقة', year: 2026, players: 'لاعب واحد',
+    by: 'Darshan Chabbi (DarshanC27)', lic: 'MIT', licUrl: 'https://github.com/DarshanC27/neon-bay/blob/main/LICENSE',
+    basis: 'المطوّر نشر اللعبة كاملة (HTML + JS + Three.js) على GitHub تحت ترخيص MIT، و الترخيص بيسمح بالاستخدام و التعديل و التوزيع. إحنا شايلين نسخة في المجلد neon/ مع ملف الترخيص و الكريدت زي ما الترخيص بيطلب.',
+    src: 'https://github.com/DarshanC27/neon-bay',
+    g1: '#ff3df2', g2: '#0a0524', glyph: '🌴' },
+
   { id: 'nova', title: 'Nova the Squirrel', ar: 'نوفا السنجاب', sys: 'nes',
     rom: 'nova.nes', genre: 'منصات ومغامرة', year: 2021, players: 'لاعب واحد',
     by: 'NovaSquirrel', lic: 'GPL-3.0', licUrl: 'https://www.gnu.org/licenses/gpl-3.0.html',
