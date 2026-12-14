@@ -55,11 +55,23 @@
     gamepad: false, cheat: false, screenRecord: false,
     saveSavFiles: false, loadSavFiles: false, cacheManager: false, exitEmulation: false
   };
+  var readyPosted = false;
   function tell(t) { try { parent.postMessage({ t: t }, '*'); } catch (e) {} }
+  function postReady() { if (readyPosted) return; readyPosted = true; tell('ready'); }
+  function waitForStartScreen() {
+    var t0 = Date.now();
+    (function poll() {
+      var btn = document.querySelector('.ejs_start_button');
+      var em = window.EJS_emulator;
+      var ok = (btn && btn.offsetWidth > 20 && btn.offsetHeight > 20) || (em && em.started);
+      if (ok || Date.now() - t0 > 16000) { setTimeout(postReady, 250); return; }
+      setTimeout(poll, 140);
+    })();
+  }
   window.EJS_ready = function () {
     var l = document.getElementById('load');
-    if (l) { l.style.transition = 'opacity .4s ease'; l.style.opacity = '0'; setTimeout(function(){ l.style.display='none'; }, 420); }
-    tell('ready');
+    if (l) { l.style.transition = 'opacity .35s ease'; l.style.opacity = '0'; setTimeout(function () { l.style.display = 'none'; }, 360); }
+    waitForStartScreen();
   };
 
   var pressed = {};
@@ -81,7 +93,7 @@
         err.style.display = 'block';
         err.textContent = 'مش قادر أحمّل محرّك المحاكاة من الإنترنت. اتأكد من الاتصال و أعد تحميل الصفحة.';
       }
-      tell('ready');
+      postReady();
     }
   }, 25000);
 })();
