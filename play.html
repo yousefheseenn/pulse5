@@ -45,7 +45,6 @@
   window.EJS_gameID = 1 + GAMES.map(function (x) { return x.id; }).indexOf(g.id);
   window.EJS_pathtodata = 'https://cdn.emulatorjs.org/stable/data/';
   window.EJS_color = '#3b82f6';
-  window.EJS_backgroundBlur = false;
   window.EJS_backgroundColor = '#05070a';
   window.EJS_startOnLoaded = false;
   window.EJS_startButtonName = 'ابدأ اللعب';
@@ -55,22 +54,10 @@
     gamepad: false, cheat: false, screenRecord: false,
     saveSavFiles: false, loadSavFiles: false, cacheManager: false, exitEmulation: false
   };
-  var readyPosted = false;
-  function tell(t) { try { parent.postMessage({ t: t }, '*'); } catch (e) {} }
-  function postReady() { if (readyPosted) return; readyPosted = true; tell('ready'); }
-  function waitForStartScreen() {
-    var t0 = Date.now();
-    (function poll() {
-      var btn = document.querySelector('.ejs_start_button');
-      var ok = !!(btn && btn.offsetWidth > 40);
-      if (ok || Date.now() - t0 > 16000) { setTimeout(postReady, 250); return; }
-      setTimeout(poll, 140);
-    })();
-  }
   window.EJS_ready = function () {
     var l = document.getElementById('load');
     if (l) { l.style.transition = 'opacity .35s ease'; l.style.opacity = '0'; setTimeout(function () { l.style.display = 'none'; }, 360); }
-    waitForStartScreen();
+    try { parent.postMessage({ t: 'ready' }, '*'); } catch (e) {}
   };
 
   var pressed = {};
@@ -92,7 +79,6 @@
         err.style.display = 'block';
         err.textContent = 'مش قادر أحمّل محرّك المحاكاة من الإنترنت. اتأكد من الاتصال و أعد تحميل الصفحة.';
       }
-      postReady();
     }
   }, 25000);
 })();
