@@ -252,3 +252,18 @@ a{color:#7cc4ff;text-decoration:none}
 @media (prefers-reduced-motion: reduce){
   *{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important}
 }
+
+@media (max-width:480px){
+  #topbar{padding:10px 10px 0;gap:6px}
+  #aboutBtn{display:none}
+  #battText{display:none}
+  .who span{display:none}
+  .who b{font-size:12px}
+  .avatar{width:32px;height:32px;font-size:14px}
+  .pill{padding:7px 10px;font-size:10.5px}
+  .meta{gap:5px;font-size:10.5px}
+  #rowLabel{font-size:19px}
+  #subLabel{font-size:11px}
+  #hints{gap:10px;font-size:9.5px}
+  .key{min-width:18px;height:18px;font-size:9.5px}
+}
