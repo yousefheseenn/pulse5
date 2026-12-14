@@ -63,4 +63,25 @@ const GAMES = [
     basis: 'الريبو مرخّص MIT: بيسمح بالاستخدام و النسخ و التوزيع مع إرفاق نص الترخيص و حقوق النشر.',
     src: 'https://github.com/monteslu/retro-homebrew-games',
     g1: '#b91c1c', g2: '#1f2937', glyph: '🧩' }
+  { id: 'blindjump', title: 'Blind Jump', ar: 'القفزة العمياء', sys: 'gba',
+    rom: 'blindjump.gba', genre: 'أكشن و مغامرة', year: 2021, players: 'لاعب واحد',
+    by: 'Evan Bowman', lic: 'MIT', licUrl: 'https://github.com/evanbowman/blind-jump-portable/blob/master/LICENSE',
+    basis: 'اللعبة و الكود المصدري منشورين على GitHub تحت MIT، و المطوّر بينشر ملف الـGBA نفسه في صفحة الإصدارات الرسمية.',
+    src: 'https://github.com/evanbowman/blind-jump-portable',
+    g1: '#0891b2', g2: '#082f49', glyph: '🕹️' },
+
+  { id: 'sym', title: 'Sym Merged', ar: 'سيم ميرجد', sys: 'gba',
+    rom: 'sym-merged.gba', genre: 'ألغاز و منصات', year: 2023, players: 'لاعب واحد',
+    by: 'copyrat90', lic: 'MIT', licUrl: 'https://github.com/copyrat90/sym_merged/blob/main/LICENSE',
+    basis: 'المشروع مرخّص MIT على GitHub، و ملف اللعبة نفسه متاح في صفحة الإصدارات الرسمية.',
+    src: 'https://github.com/copyrat90/sym_merged',
+    g1: '#7c3aed', g2: '#1e1b4b', glyph: '🔣' },
+
+  { id: 'falling', title: 'Falling', ar: 'فولينج', sys: 'nes',
+    rom: 'falling.nes', genre: 'أركيد سريع', year: 2019, players: 'لاعب واحد',
+    by: 'xram64', lic: 'MIT', licUrl: 'https://github.com/xram64/falling-nes/blob/master/LICENSE',
+    basis: 'اللعبة منشورة مع الكود المصدري على GitHub تحت MIT، و ملف الـNES موجود في نفس الريبو.',
+    src: 'https://github.com/xram64/falling-nes',
+    g1: '#b45309', g2: '#3b1d05', glyph: '⬇️' },
+
 ];

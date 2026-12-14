@@ -218,6 +218,7 @@
     if (!g) return;
     state.inGame = true; state.game = g; state.revealed = false; state.launchAt = Date.now();
     $('#detail').classList.remove('on');
+    $('#closeGame').classList.remove('on');
     state.detailOpen = false;
     $('#app').classList.remove('ready');
     updatePad();
@@ -611,7 +612,19 @@
     $('#aboutBtn').addEventListener('click', function () { window.open('about.html', '_blank'); });
     $('#closeDetail').addEventListener('click', closeDetail);
     $('#playBtn').addEventListener('click', launch);
-    $('#exitBtn').addEventListener('click', exitGame);
+    $('#exitBtn').addEventListener('click', function () {
+      if (!state.inGame) return;
+      $('#closeGame').classList.add('on');
+      sfx.back();
+    });
+    $('#cgCancel').addEventListener('click', function () {
+      $('#closeGame').classList.remove('on');
+      sfx.tick();
+    });
+    $('#cgClose').addEventListener('click', function () {
+      $('#closeGame').classList.remove('on');
+      exitGame();
+    });
     $('#fsBtn').addEventListener('click', function () {
       var d = document, el = d.documentElement;
       var req = el.requestFullscreen || el.webkitRequestFullscreen || el.mozRequestFullScreen || el.msRequestFullscreen;

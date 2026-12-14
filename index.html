@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
 <meta name="theme-color" content="#04060a">
 <title>PULSE 5 — كونسول في المتصفح</title>
-<link rel="stylesheet" href="style.css?v=12">
+<link rel="stylesheet" href="style.css?v=13">
 </head>
 <body>
 <div id="glow"></div>
@@ -114,7 +114,7 @@
 <div id="launch"><div class="lc"><div class="ring"></div><div class="lt" id="lTitle"></div><div class="lp">بنجهّز اللعبة…</div></div></div>
 
 <div id="frameWrap"><iframe id="frame" allow="autoplay; fullscreen; gamepad" title="اللعبة"></iframe></div>
-<button id="exitBtn">✕ خروج من اللعبة</button>
+<button id="exitBtn" aria-label="إغلاق اللعبة"><span class="xb">✕</span><span class="xt">إغلاق اللعبة</span></button>
 <button id="fsBtn" title="ملء الشاشة">⛶ ملء الشاشة</button>
 <button id="padShow">🎮 الدراع</button>
 <div id="padState">الدراع: متوصل</div>
@@ -147,12 +147,23 @@
     </div>
   </div>
 </div>
+<div class="sheet" id="closeGame">
+  <div class="card cg">
+    <div class="cgicon">⏻</div>
+    <h2>إغلاق اللعبة؟</h2>
+    <p class="sub">هترجع لقائمة الألعاب. أي تقدّم مش محفوظ جوه اللعبة ممكن يضيع.</p>
+    <div class="actions">
+      <button class="btn primary" id="cgClose">إغلاق اللعبة</button>
+      <button class="btn ghost" id="cgCancel">إلغاء</button>
+    </div>
+  </div>
+</div>
 <div id="toast"></div>
 
-<script src="qrcode.min.js?v=12"></script>
-<script src="peerjs.min.js?v=12"></script>
-<script src="data.js?v=12"></script>
-<script src="mqtt.min.js?v=12"></script>
-<script src="app.js?v=12"></script>
+<script src="qrcode.min.js?v=13"></script>
+<script src="peerjs.min.js?v=13"></script>
+<script src="data.js?v=13"></script>
+<script src="mqtt.min.js?v=13"></script>
+<script src="app.js?v=13"></script>
 </body>
 </html>
