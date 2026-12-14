@@ -222,7 +222,11 @@
     $('#frameWrap').classList.add('on');
     $('#frameWrap').classList.remove('vis');
     $('#exitBtn').classList.remove('on');
-    $('#frame').src = 'play.html?g=' + encodeURIComponent(g.id);
+    var f = $('#frame');
+    f.src = 'about:blank';
+    requestAnimationFrame(function () {
+      requestAnimationFrame(function () { f.src = 'play.html?g=' + encodeURIComponent(g.id); });
+    });
     sfx.launch();
     tell(['st', 'game', g.title]);
     clearTimeout(state.launchTimer);
