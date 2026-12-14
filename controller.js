@@ -132,7 +132,7 @@
   /* ---------- الاتصال ---------- */
   function connect() {
     if (!peer || peer.destroyed) { status('مش قادر أشغّل الاتصال', false); return; }
-    status(tries === 0 ? 'بجرّب أتصل…' : 'بحاول تاني… (' + tries + ')', false);
+    if (!connected) status(tries === 0 ? 'بجرّب أتصل…' : 'بحاول تاني… (' + tries + ')', false);
     var c = peer.connect('p5x-' + code, { reliable: true });
     conn = c;
     c.on('open', function () {
