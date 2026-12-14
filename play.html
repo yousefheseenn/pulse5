@@ -30,7 +30,7 @@
     <p id="err"></p>
   </div>
 </div>
-<script src="data.js?v=11"></script>
+<script src="data.js?v=12"></script>
 <script>
 (function () {
   var id = new URLSearchParams(location.search).get('g');
@@ -78,7 +78,7 @@
   window.EJS_pathtodata = 'https://cdn.emulatorjs.org/stable/data/';
   window.EJS_color = '#3b82f6';
   window.EJS_backgroundColor = '#05070a';
-  window.EJS_startOnLoaded = true;
+  window.EJS_startOnLoaded = false;
   window.EJS_startButtonName = 'ابدأ اللعب';
   window.EJS_browserMode = 'desktop';
   window.EJS_defaultOptions = { 'virtual-gamepad': 'disabled' };
@@ -86,7 +86,25 @@
     gamepad: false, cheat: false, screenRecord: false,
     saveSavFiles: false, loadSavFiles: false, cacheManager: false, exitEmulation: false
   };
-  window.EJS_ready = ready;
+  window.EJS_ready = function () {
+    ready();
+    /* ابدأ اللعب تلقائي زي الكونسول: بندوس زرار البداية بدل ما نسيب شاشة الاستارت */
+    var tries = 0;
+    var iv = setInterval(function () {
+      tries++;
+      var b = document.querySelector('.ejs_start_button') ||
+              document.querySelector('#game .ejs_start_button');
+      if (!b) {
+        var all = document.querySelectorAll('#game div, #game button');
+        for (var i = 0; i < all.length; i++) {
+          var t = (all[i].textContent || '').trim();
+          if ((t === 'ابدأ اللعب' || /^start$/i.test(t)) && all[i].children.length === 0) { b = all[i]; break; }
+        }
+      }
+      if (b) { try { b.click(); } catch (e) {} clearInterval(iv); return; }
+      if (tries > 40) clearInterval(iv);
+    }, 250);
+  };
 
   window.__inject = function (i, v) {
     var em = window.EJS_emulator;
