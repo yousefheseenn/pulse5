@@ -26,6 +26,11 @@ python3 -m http.server 8080
 ## إضافة لعبة
 حط ملف اللعبة في الريبو، ضيف سطر في `data.js` بنفس الشكل، و حدّث `about.html`.
 
-## الألعاب
-كلها homebrew مجانية أو مفتوحة المصدر (GPL-3.0 / MIT / مجاني بكود مصدري) — مفيش أي ROM تجاري
-و مفيش أي محتوى سوني. التفاصيل و المصادر في `about.html`.
+## الألعاب و الترخيص
+كل ملف لعبة هنا لازم يكون ليه ترخيص منشور من صاحبه بيسمح بإعادة توزيع الملف التنفيذي.
+المعروض حالياً:
+- Nova the Squirrel (NES) — GPL-3.0 — الكود المصدري: https://github.com/NovaSquirrel/NovaTheSquirrel
+- Tank Battle / Breakout / Snake Arena / Space Shooter / Pong / Battle 4Tris (Mega Drive) — MIT — https://github.com/monteslu/retro-homebrew-games
+
+ألعاب اتشالت لعدم وجود ترخيص منشور (Alter Ego، Lan Master، Zooming Secretary، Chase، Christmas Craze، Uwol، Minicraft GBA)
+و لينك مصدرها الرسمي موجود في `about.html`.

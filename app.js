@@ -106,17 +106,19 @@
   }
 
   /* ---------------- الواجهة ---------------- */
-  var FILTERS = [
-    { id: 'all', label: 'كل الألعاب' },
-    { id: 'nes', label: 'NES' },
-    { id: 'snes', label: 'سوبر نينتندو' },
-    { id: 'gen', label: 'ميجا درايف' },
-    { id: 'gba', label: 'جيم بوي أدفانس' }
-  ];
+  function filterList() {
+    var used = {};
+    GAMES.forEach(function (g) { used[g.sys] = true; });
+    var out = [{ id: 'all', label: 'كل الألعاب' }];
+    Object.keys(SYSTEMS).forEach(function (k) {
+      if (used[k]) out.push({ id: k, label: SYSTEMS[k].label });
+    });
+    return out;
+  }
 
   function buildChips() {
     var box = $('#chips'); box.innerHTML = '';
-    FILTERS.forEach(function (f) {
+    filterList().forEach(function (f) {
       var b = document.createElement('button');
       b.className = 'chip' + (state.filter === f.id ? ' sel' : '');
       b.textContent = f.label;

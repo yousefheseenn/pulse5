@@ -10,7 +10,7 @@
   body{margin:0;background:radial-gradient(70% 50% at 70% 0%,#12233f,#05070c 70%);
     color:#eef2f7;font-family:"Segoe UI","Noto Sans Arabic",system-ui,sans-serif;
     line-height:1.85;padding:34px 20px 70px;min-height:100vh}
-  .wrap{max-width:840px;margin:0 auto}
+  .wrap{max-width:880px;margin:0 auto}
   h1{font-size:26px;margin:0 0 6px}
   h2{font-size:18px;margin:34px 0 10px;padding-bottom:8px;border-bottom:1px solid rgba(255,255,255,.1)}
   p,li{font-size:14.5px;color:#dbe3ec}
@@ -18,80 +18,160 @@
   a{color:#7cc4ff;text-decoration:none}
   a:hover{text-decoration:underline}
   table{width:100%;border-collapse:collapse;margin-top:10px;font-size:13px}
-  th,td{text-align:right;padding:9px 8px;border-bottom:1px solid rgba(255,255,255,.08);vertical-align:top}
+  th,td{text-align:right;padding:10px 8px;border-bottom:1px solid rgba(255,255,255,.08);vertical-align:top}
   th{color:var(--muted);font-weight:600;font-size:12px}
   .note{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);
     border-radius:14px;padding:14px 16px;margin-top:14px;font-size:13.5px}
   .back{display:inline-block;margin-bottom:22px;padding:9px 16px;border-radius:999px;
     background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);font-size:13px;color:#fff}
+  pre{background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.1);border-radius:12px;
+    padding:14px;font-size:11.5px;line-height:1.65;white-space:pre-wrap;direction:ltr;text-align:left;color:#cfd8e3}
+  code{background:rgba(255,255,255,.08);padding:1px 6px;border-radius:6px;font-size:12.5px}
+  .ok{color:#86efac}
+  .off{color:#fca5a5}
 </style>
 </head>
 <body>
 <div class="wrap">
   <a class="back" href="index.html">← رجوع للكونسول</a>
   <h1>PULSE 5</h1>
-  <p class="lead">واجهة كونسول في المتصفح — الشاشة الكبيرة بيلعب، والموبايل يبقى الدراع.</p>
+  <p class="lead">واجهة كونسول في المتصفح — الشاشة الكبيرة بيلعب، و الموبايل يبقى الدراع.</p>
 
-  <h2>إيه اللي جواه بالظبط</h2>
+  <h2>إيه اللي جواه</h2>
   <p>الواجهة (الشاشة، صف الألعاب، الأصوات) مبنية من الصفر. الألعاب نفسها بتشتغل بمحرّك مفتوح المصدر اسمه
-  <b>EmulatorJS</b> بيشغّل محاكيات قديمة جوه المتصفح (نينتندو، سوبر نينتندو، سيجا ميجا درايف، جيم بوي أدفانس).</p>
+  <b>EmulatorJS</b> (GPL-3.0) بيشغّل محاكيات قديمة جوه المتصفح.</p>
 
   <div class="note">
-    <b>مهم و بصراحة:</b> مفيش محاكي بلايستيشن 5 موجود — لا في المتصفح ولا على الكمبيوتر، ومحدش عمله لحد دلوقتي.
-    والموقع ده مش تابع لسوني ولا فيه أي محتوى أو ألعاب سوني. الألعاب اللي جواه ألعاب صغيرة مستقلة، كلها مجانية
-    و مسموح تتنسخ و تتلعب.
+    <b>مهم:</b> مفيش محاكي بلايستيشن 5 موجود — لا في المتصفح ولا على الكمبيوتر. الموقع ده مش تابع لسوني
+    و مفيش فيه أي محتوى أو ألعاب سوني.
   </div>
 
-  <h2>الألعاب و مصدرها</h2>
+  <h2>الأساس القانوني لكل لعبة</h2>
+  <p>الشرط اللي مشي عليه الموقع: ملف اللعبة (الـROM) موجود عندنا <b>بس</b> لو الترخيص المنشور من صاحب اللعبة
+  بيسمح صراحة بإعادة توزيع الملف التنفيذي. «مجاني» أو «الكود المصدري متاح» مش كفاية لوحدهم — لازم نص ترخيص.</p>
+
   <table>
-    <thead><tr><th>اللعبة</th><th>النظام</th><th>المطوّر</th><th>الترخيص</th><th>المصدر</th></tr></thead>
+    <thead><tr><th>اللعبة</th><th>النظام</th><th>المطوّر</th><th>الترخيص</th><th>نص الترخيص</th><th>المصدر</th></tr></thead>
     <tbody>
-      <tr><td>Nova the Squirrel</td><td>NES</td><td>NovaSquirrel</td><td>GPL-3.0</td>
-        <td><a href="https://github.com/NovaSquirrel/NovaTheSquirrel" target="_blank" rel="noopener">GitHub</a></td></tr>
-      <tr><td>Alter Ego</td><td>NES</td><td>Shiru</td><td>مجاني + كود مصدري</td>
+      <tr>
+        <td>Nova the Squirrel</td><td>NES</td><td>NovaSquirrel</td>
+        <td class="ok">GPL-3.0</td>
+        <td><a href="https://www.gnu.org/licenses/gpl-3.0.html" target="_blank" rel="noopener">gnu.org/gpl-3.0</a></td>
+        <td><a href="https://github.com/NovaSquirrel/NovaTheSquirrel" target="_blank" rel="noopener">GitHub (الكود المصدري)</a></td>
+      </tr>
+      <tr>
+        <td>Tank Battle</td><td>Mega Drive</td><td>Luis Montes (monteslu)</td>
+        <td class="ok">MIT</td>
+        <td><a href="https://github.com/monteslu/retro-homebrew-games/blob/main/LICENSE" target="_blank" rel="noopener">نص MIT</a></td>
+        <td><a href="https://github.com/monteslu/retro-homebrew-games" target="_blank" rel="noopener">GitHub</a></td>
+      </tr>
+      <tr>
+        <td>Breakout</td><td>Mega Drive</td><td>Luis Montes (monteslu)</td>
+        <td class="ok">MIT</td>
+        <td><a href="https://github.com/monteslu/retro-homebrew-games/blob/main/LICENSE" target="_blank" rel="noopener">نص MIT</a></td>
+        <td><a href="https://github.com/monteslu/retro-homebrew-games" target="_blank" rel="noopener">GitHub</a></td>
+      </tr>
+      <tr>
+        <td>Snake Arena</td><td>Mega Drive</td><td>Luis Montes (monteslu)</td>
+        <td class="ok">MIT</td>
+        <td><a href="https://github.com/monteslu/retro-homebrew-games/blob/main/LICENSE" target="_blank" rel="noopener">نص MIT</a></td>
+        <td><a href="https://github.com/monteslu/retro-homebrew-games" target="_blank" rel="noopener">GitHub</a></td>
+      </tr>
+      <tr>
+        <td>Space Shooter</td><td>Mega Drive</td><td>Luis Montes (monteslu)</td>
+        <td class="ok">MIT</td>
+        <td><a href="https://github.com/monteslu/retro-homebrew-games/blob/main/LICENSE" target="_blank" rel="noopener">نص MIT</a></td>
+        <td><a href="https://github.com/monteslu/retro-homebrew-games" target="_blank" rel="noopener">GitHub</a></td>
+      </tr>
+      <tr>
+        <td>Pong</td><td>Mega Drive</td><td>Luis Montes (monteslu)</td>
+        <td class="ok">MIT</td>
+        <td><a href="https://github.com/monteslu/retro-homebrew-games/blob/main/LICENSE" target="_blank" rel="noopener">نص MIT</a></td>
+        <td><a href="https://github.com/monteslu/retro-homebrew-games" target="_blank" rel="noopener">GitHub</a></td>
+      </tr>
+      <tr>
+        <td>Battle 4Tris</td><td>Mega Drive</td><td>Luis Montes (monteslu)</td>
+        <td class="ok">MIT</td>
+        <td><a href="https://github.com/monteslu/retro-homebrew-games/blob/main/LICENSE" target="_blank" rel="noopener">نص MIT</a></td>
+        <td><a href="https://github.com/monteslu/retro-homebrew-games" target="_blank" rel="noopener">GitHub</a></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>إشعارات الترخيص</h2>
+  <p><b>MIT — ألعاب Luis Montes (monteslu):</b></p>
+  <pre>MIT License
+
+Copyright (c) 2026 Luis Montes
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre>
+
+  <p style="margin-top:14px"><b>GPL-3.0 — Nova the Squirrel:</b> اللعبة و الكود المصدري منشورين من
+  <a href="https://github.com/NovaSquirrel/NovaTheSquirrel" target="_blank" rel="noopener">NovaSquirrel على GitHub</a>
+  تحت GNU GPL الإصدار 3. الملف التنفيذي بيتوزّع هنا مع توفير الكود المصدري على نفس اللينك،
+  و نص الترخيص الكامل على
+  <a href="https://www.gnu.org/licenses/gpl-3.0.html" target="_blank" rel="noopener">gnu.org</a>.</p>
+
+  <h2>ألعاب مش على الموقع — نزّلها من عند صاحبها</h2>
+  <p>الألعاب دي كانت موجودة قبل كده و اتشالت، لأن مفيش ترخيص منشور من صاحبها بيسمح بإعادة توزيع الملف.
+  تقدر تنزّلها بنفسك من المصدر الرسمي:</p>
+  <table>
+    <thead><tr><th>اللعبة</th><th>النظام</th><th>المطوّر</th><th>ليه اتشالت</th><th>المصدر الرسمي</th></tr></thead>
+    <tbody>
+      <tr><td>Alter Ego</td><td>NES</td><td>Shiru</td><td class="off">مفيش نص ترخيص منشور</td>
         <td><a href="http://shiru.untergrund.net/software.shtml" target="_blank" rel="noopener">shiru.untergrund.net</a></td></tr>
-      <tr><td>Lan Master</td><td>NES</td><td>Shiru</td><td>مجاني + كود مصدري</td>
+      <tr><td>Lan Master</td><td>NES</td><td>Shiru</td><td class="off">مفيش نص ترخيص منشور</td>
         <td><a href="http://shiru.untergrund.net/software.shtml" target="_blank" rel="noopener">shiru.untergrund.net</a></td></tr>
-      <tr><td>Zooming Secretary</td><td>NES</td><td>Shiru &amp; PinWizz</td><td>مجاني + كود مصدري</td>
+      <tr><td>Zooming Secretary</td><td>NES</td><td>Shiru &amp; PinWizz</td><td class="off">مفيش نص ترخيص منشور</td>
         <td><a href="http://shiru.untergrund.net/software.shtml" target="_blank" rel="noopener">shiru.untergrund.net</a></td></tr>
-      <tr><td>Chase</td><td>NES</td><td>Shiru</td><td>مجاني + كود مصدري</td>
+      <tr><td>Chase</td><td>NES</td><td>Shiru</td><td class="off">مفيش نص ترخيص منشور</td>
         <td><a href="http://shiru.untergrund.net/software.shtml" target="_blank" rel="noopener">shiru.untergrund.net</a></td></tr>
-      <tr><td>Christmas Craze</td><td>SNES</td><td>Shiru</td><td>مجاني + كود مصدري</td>
+      <tr><td>Christmas Craze</td><td>SNES</td><td>Shiru</td><td class="off">مفيش نص ترخيص منشور (اتعملت أصلاً لكارتريدج تجاري)</td>
         <td><a href="http://shiru.untergrund.net/software.shtml" target="_blank" rel="noopener">shiru.untergrund.net</a></td></tr>
-      <tr><td>Uwol: Quest for Money</td><td>Mega Drive</td><td>Shiru (بورت) / Mojon Twins (الأصل)</td><td>مجاني + كود مصدري</td>
+      <tr><td>Uwol: Quest for Money</td><td>Mega Drive</td><td>Shiru (بورت) / Mojon Twins (الأصل)</td>
+        <td class="off">مفيش نص ترخيص منشور للبورت</td>
         <td><a href="http://shiru.untergrund.net/software.shtml" target="_blank" rel="noopener">shiru.untergrund.net</a></td></tr>
-      <tr><td>Tank Battle</td><td>Mega Drive</td><td>monteslu</td><td>MIT</td>
-        <td><a href="https://github.com/monteslu/retro-homebrew-games" target="_blank" rel="noopener">GitHub</a></td></tr>
-      <tr><td>Breakout</td><td>Mega Drive</td><td>monteslu</td><td>MIT</td>
-        <td><a href="https://github.com/monteslu/retro-homebrew-games" target="_blank" rel="noopener">GitHub</a></td></tr>
-      <tr><td>Snake Arena</td><td>Mega Drive</td><td>monteslu</td><td>MIT</td>
-        <td><a href="https://github.com/monteslu/retro-homebrew-games" target="_blank" rel="noopener">GitHub</a></td></tr>
-      <tr><td>Space Shooter</td><td>Mega Drive</td><td>monteslu</td><td>MIT</td>
-        <td><a href="https://github.com/monteslu/retro-homebrew-games" target="_blank" rel="noopener">GitHub</a></td></tr>
-      <tr><td>Minicraft GBA</td><td>GBA</td><td>Vulcalien</td><td>GPL-3.0</td>
+      <tr><td>Minicraft GBA</td><td>GBA</td><td>Vulcalien (ديميك)</td>
+        <td class="off">الديميك مرخّص GPL-3.0، بس صاحبه نفسه بيقول إن اللعبة الأصلية مش بتاعته — فالأساس مش واضح</td>
         <td><a href="https://github.com/Vulcalien/minicraft-gba" target="_blank" rel="noopener">GitHub</a></td></tr>
     </tbody>
   </table>
-  <p class="lead" style="margin-top:12px">مفيش أي ملف لعبة تجاري على الموقع، ومفيش أي ألعاب سوني.</p>
 
   <h2>ليه مفيش بلايستيشن ١؟</h2>
-  <p>محاكي البلايستيشن ١ محتاج ملف BIOS أصلي من الجهاز نفسه، ومينفعش يتوزّع على موقع عام. عشان كده سايبينه بره
-  لحد ما يبقى معاك ملف الـBIOS الخاص بجهازك.</p>
+  <p>محاكي البلايستيشن ١ محتاج ملف BIOS أصلي من الجهاز نفسه، ومينفعش يتوزّع على موقع عام.</p>
 
   <h2>إزاي الموبايل يبقى دراع</h2>
   <p>على الشاشة الكبيرة اضغط «اربط الموبايل» → هيظهر QR وكود ٦ حروف. صوّر الكود بالموبايل، أو افتح نفس الموقع
-  على الموبايل و اختار الدراع و اكتب الكود. الاتصال مباشر بين الجهازين (WebRTC) — الأزرار بتوصل في نفس اللحظة.</p>
+  على الموبايل و اكتب الكود. الاتصال بيحاول مباشر بين الجهازين (WebRTC)، و لو الشبكة منعت الاتصال المباشر
+  بيستخدم قناة احتياطية عبر بروكر عام — الأزرار بس اللي بتعدي عليها، مفيش أي بيانات شخصية.</p>
 
   <h2>المكتبات المستخدمة</h2>
   <ul>
     <li><a href="https://emulatorjs.org" target="_blank" rel="noopener">EmulatorJS</a> — GPL-3.0 — محاكيات المتصفح.</li>
     <li><a href="https://peerjs.com" target="_blank" rel="noopener">PeerJS</a> — MIT — توصيل الموبايل بالشاشة.</li>
     <li><a href="https://github.com/kazuhikoarase/qrcode-generator" target="_blank" rel="noopener">qrcode-generator</a> — MIT — توليد الـQR.</li>
+    <li><a href="https://github.com/mqttjs/MQTT.js" target="_blank" rel="noopener">MQTT.js</a> — MIT — القناة الاحتياطية.</li>
   </ul>
 
   <h2>ملاحظة قانونية</h2>
   <p>الموقع مش تابع لـ Sony ولا Nintendo ولا Sega، ولا بيدّعي إنه محاكي بلايستيشن 5. الأسماء التجارية ملك أصحابها.
-  كل الألعاب هنا ألعاب مستقلة مجانية، و حقوقها لأصحابها.</p>
+  كل لعبة هنا حقوقها لأصحابها و مستخدمة حسب الترخيص المكتوب فوق.</p>
 </div>
 </body>
 </html>
