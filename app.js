@@ -255,9 +255,41 @@
       setPairStatus('خطأ في الشبكة: ' + t + ' — جرّب "كود جديد"', false);
     });
     peer.on('disconnected', () => { try { peer.reconnect(); } catch (e) {} });
+    startRelay();
   }
   function tell(msg) {
     try { if (state.conn && state.conn.open) state.conn.send(msg); } catch (e) {}
+    try { if (mq && mq.connected) mq.publish(topic('scr'), JSON.stringify(msg)); } catch (e) {}
+  }
+
+  /* ---- قناة احتياطية (ريلاي) لما WebRTC ميتوصلش ---- */
+  var mq = null, mqTimer = null;
+  function topic(kind) { return 'pulse5/v1/' + state.code + '/' + kind; }
+  function startRelay() {
+    if (!window.mqtt) return;
+    try { if (mq) { clearInterval(mqTimer); mq.end(true); } } catch (e) {}
+    mq = null;
+    try {
+      mq = mqtt.connect('wss://broker.emqx.io:8084/mqtt', {
+        clientId: 'p5x' + Math.random().toString(16).slice(2, 10),
+        keepalive: 25, reconnectPeriod: 3000, connectTimeout: 9000, clean: true
+      });
+      mq.on('connect', function () {
+        try { mq.subscribe(topic('ctl')); } catch (e) {}
+        clearInterval(mqTimer);
+        mqTimer = setInterval(function () {
+          try { mq.publish(topic('scr'), JSON.stringify(['hello'])); } catch (e) {}
+        }, 2500);
+      });
+      mq.on('message', function (t, payload) {
+        try {
+          var d = JSON.parse(payload.toString());
+          if (d[0] === 'hi') setPairStatus('الموبايل اتوصل ✓', true);
+          onPhoneData(d);
+        } catch (e) {}
+      });
+      mq.on('error', function () {});
+    } catch (e) {}
   }
 
   /* ---------------- إدخال الموبايل ---------------- */

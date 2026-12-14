@@ -10,6 +10,35 @@
   function vibe(ms) { if (navigator.vibrate) { try { navigator.vibrate(ms || 12); } catch (e) {} } }
   function send(msg) {
     if (conn && conn.open) { try { conn.send(msg); } catch (e) {} }
+    try { if (mq && mq.connected) mq.publish('pulse5/v1/' + code + '/ctl', JSON.stringify(msg)); } catch (e) {}
+  }
+
+  /* ---- قناة احتياطية (ريلاي) ---- */
+  var mq = null;
+  function startRelay() {
+    if (!window.mqtt) return;
+    try {
+      mq = mqtt.connect('wss://broker.emqx.io:8084/mqtt', {
+        clientId: 'p5c' + Math.random().toString(16).slice(2, 10),
+        keepalive: 25, reconnectPeriod: 3000, connectTimeout: 9000, clean: true
+      });
+      mq.on('connect', function () {
+        try { mq.subscribe('pulse5/v1/' + code + '/scr'); } catch (e) {}
+        status('مستني الشاشة…', false);
+        send(['hi']);
+      });
+      mq.on('message', function (t, p) {
+        try {
+          var d = JSON.parse(p.toString());
+          connected = true;
+          status('متوصل ✓', true);
+          if (d[0] === 'st') {
+            $('#gameName').textContent = d[1] === 'game' ? (d[2] || 'شغّال') : 'قائمة الألعاب';
+          }
+        } catch (e) {}
+      });
+      mq.on('error', function () {});
+    } catch (e) {}
   }
 
   /* ---------- الأزرار ---------- */
@@ -126,6 +155,7 @@
     c.on('error', function () { retry(); });
   }
   function retry() {
+    if (connected) return;
     if (tries > 40) { status('مش لاقي الشاشة — اتأكد إن الكود صح', false); return; }
     tries++;
     setTimeout(function () {
@@ -153,6 +183,7 @@
       status('انقطع — بحاول أرجع…', false);
       try { peer.reconnect(); } catch (e) {}
     });
+    startRelay();
   }
 
   /* ---------- الإقلاع ---------- */

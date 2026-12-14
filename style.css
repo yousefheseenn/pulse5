@@ -57,7 +57,8 @@ a{color:#7cc4ff;text-decoration:none}
 #clock{font-variant-numeric:tabular-nums;font-size:14px;color:#d5dbe3;letter-spacing:.5px}
 
 /* ---------- stage ---------- */
-#stage{position:relative;z-index:5;height:calc(100% - 118px);display:flex;flex-direction:column;justify-content:center;gap:18px}
+#app{height:100%;display:flex;flex-direction:column}
+#stage{position:relative;z-index:5;flex:1 1 auto;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:18px}
 #headline{padding:0 40px}
 #rowLabel{font-size:clamp(22px,3vw,34px);font-weight:700;margin:0;line-height:1.2;letter-spacing:.2px}
 #subLabel{color:var(--muted);font-size:14px;margin:6px 0 0}
