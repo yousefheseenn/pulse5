@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
 <meta name="theme-color" content="#04060a">
 <title>PULSE 5 — كونسول في المتصفح</title>
-<link rel="stylesheet" href="style.css?v=9">
+<link rel="stylesheet" href="style.css?v=10">
 </head>
 <body>
 <div id="glow"></div>
@@ -121,8 +121,9 @@
 
 <!-- دراع الشاشة الكبيرة -->
 <div id="tpad" aria-hidden="true">
+  <div class="tp-shrow tp-shl"><button class="tp-sh" data-btn="l2">L2</button><button class="tp-sh" data-btn="l">L1</button></div>
+  <div class="tp-shrow tp-shr"><button class="tp-sh" data-btn="r">R1</button><button class="tp-sh" data-btn="r2">R2</button></div>
   <div class="tp-group tp-left">
-    <div class="tp-shrow"><button class="tp-sh" data-btn="l2">L2</button><button class="tp-sh" data-btn="l">L1</button></div>
     <div id="tp-stick"><div id="tp-knob"></div></div>
     <div class="tp-dpad">
       <button class="tp-d" id="tp-up" data-btn="up">▲</button>
@@ -138,7 +139,6 @@
     <button class="tp-mini tp-hide" id="padHide" aria-label="إخفاء الدراع">⌄</button>
   </div>
   <div class="tp-group tp-right">
-    <div class="tp-shrow"><button class="tp-sh" data-btn="r">R1</button><button class="tp-sh" data-btn="r2">R2</button></div>
     <div class="tp-face">
       <button class="tp-f" id="tp-tri" data-btn="triangle">△</button>
       <button class="tp-f" id="tp-cir" data-btn="circle">○</button>
@@ -149,10 +149,10 @@
 </div>
 <div id="toast"></div>
 
-<script src="qrcode.min.js?v=9"></script>
-<script src="peerjs.min.js?v=9"></script>
-<script src="data.js?v=9"></script>
-<script src="mqtt.min.js?v=9"></script>
-<script src="app.js?v=9"></script>
+<script src="qrcode.min.js?v=10"></script>
+<script src="peerjs.min.js?v=10"></script>
+<script src="data.js?v=10"></script>
+<script src="mqtt.min.js?v=10"></script>
+<script src="app.js?v=10"></script>
 </body>
 </html>

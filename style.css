@@ -274,7 +274,7 @@ a{color:#7cc4ff;text-decoration:none}
 /* ---------------- دراع الشاشة الكبيرة ---------------- */
 #tpad{position:fixed;left:0;right:0;bottom:0;z-index:40;display:none;direction:ltr;
   align-items:flex-end;justify-content:space-between;gap:10px;
-  padding:0 16px calc(12px + env(safe-area-inset-bottom)) 16px;
+  padding:40px 16px calc(12px + env(safe-area-inset-bottom)) 16px;
   pointer-events:none;opacity:0;transform:translateY(14px);
   transition:opacity .35s var(--ease),transform .35s var(--ease)}
 #tpad.on{display:flex;opacity:1;transform:none}
@@ -288,7 +288,9 @@ a{color:#7cc4ff;text-decoration:none}
   box-shadow:0 0 26px rgba(120,180,255,.55)}
 #tpad .tp-left{align-items:flex-start}
 #tpad .tp-right{align-items:flex-end}
-#tpad .tp-shrow{display:flex;gap:7px}
+#tpad .tp-shrow{position:absolute;top:0;display:flex;gap:7px;pointer-events:none}
+#tpad .tp-shl{left:16px}
+#tpad .tp-shr{right:16px}
 #tpad .tp-sh{height:30px;padding:0 15px;border-radius:11px;font-size:11px;font-weight:800;letter-spacing:.6px;
   display:grid;place-items:center}
 #tpad .tp-dpad{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);
