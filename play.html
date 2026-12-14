@@ -54,7 +54,7 @@
     var fr = document.createElement('iframe');
     fr.id = 'web';
     fr.setAttribute('allow', 'autoplay; fullscreen; gamepad; microphone');
-    fr.src = 'neon/index.html?world=grid&touch=1&extpad=1&autostart=1&v=1';
+    fr.src = 'neon/index.html?world=grid&touch=1&extpad=1&autostart=1&lite=1&v=1';
     document.getElementById('game').appendChild(fr);
     fr.addEventListener('load', function () { setTimeout(ready, 1600); });
     setTimeout(ready, 18000);

@@ -7,7 +7,7 @@
     filter: 'all', sel: 0, list: [], soundOn: true, fx: true,
     inGame: false, game: null, pending: null, revealed: false, launchAt: 0, launchTimer: null,
     peer: null, conn: null, code: '', paired: false, wasPaired: false, tries: 0,
-    detailOpen: false, held: {}, labelToken: 0
+    detailOpen: false, held: {}, labelToken: 0, padHidden: false
   };
 
   /* ---------------- الصوت ---------------- */
@@ -400,10 +400,14 @@
 
   /* ---------------- دراع الشاشة الكبيرة ---------------- */
   function updatePad() {
-    var el = $('#tpad'); if (!el) return;
-    var show = !!(state.inGame && state.revealed && !state.paired);
+    var el = $('#tpad'), showBtn = $('#padShow');
+    if (!el) return;
+    var inGame = !!(state.inGame && state.revealed);
+    var show = inGame && !state.padHidden;
     el.classList.toggle('on', show);
     el.setAttribute('aria-hidden', show ? 'false' : 'true');
+    if (showBtn) showBtn.classList.toggle('on', inGame && !!state.padHidden);
+    var fs = $('#fsBtn'); if (fs) fs.classList.toggle('on', inGame);
   }
   function bindPad() {
     var el = $('#tpad'); if (!el) return;
@@ -429,6 +433,57 @@
       b.addEventListener('pointercancel', release);
       b.addEventListener('lostpointercapture', release);
       b.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+    });
+
+    var stick = $('#tp-stick'), knob = $('#tp-knob');
+    if (stick && knob) {
+      var sid = null, sx = 0, sy = 0, pend = false, lastT = 0;
+      function flush() {
+        pend = false; lastT = Date.now();
+        onPhoneData(['a', Math.round(sx * 100) / 100, Math.round(sy * 100) / 100]);
+      }
+      function sched() {
+        if (pend) return;
+        if (Date.now() - lastT < 45) { pend = true; setTimeout(function () { pend = false; flush(); }, 45); return; }
+        flush();
+      }
+      function at(e) {
+        var r = stick.getBoundingClientRect();
+        var dx = (e.clientX - (r.left + r.width / 2)) / (r.width / 2);
+        var dy = (e.clientY - (r.top + r.height / 2)) / (r.height / 2);
+        var m = Math.sqrt(dx * dx + dy * dy); if (m > 1) { dx /= m; dy /= m; }
+        var max = r.width * 0.29;
+        knob.style.transform = 'translate(calc(-50% + ' + (dx * max) + 'px), calc(-50% + ' + (dy * max) + 'px))';
+        var dz = 0.18;
+        sx = Math.abs(dx) < dz ? 0 : dx; sy = Math.abs(dy) < dz ? 0 : dy;
+        sched();
+      }
+      function end() {
+        sid = null; stick.classList.remove('act');
+        knob.style.transform = 'translate(-50%,-50%)';
+        sx = 0; sy = 0; flush();
+      }
+      stick.addEventListener('pointerdown', function (e) {
+        e.preventDefault(); stick.classList.add('act'); sid = e.pointerId;
+        try { stick.setPointerCapture(e.pointerId); } catch (err) {}
+        at(e);
+      });
+      stick.addEventListener('pointermove', function (e) {
+        if (sid !== e.pointerId) return; e.preventDefault(); at(e);
+      });
+      ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(function (ev) {
+        stick.addEventListener(ev, function (e) {
+          if (sid !== null && e.pointerId !== sid) return; end();
+        });
+      });
+    }
+
+    var hide = $('#padHide'), show = $('#padShow');
+    if (hide) hide.addEventListener('click', function (e) {
+      e.preventDefault(); state.padHidden = true; updatePad(); sfx.tick();
+    });
+    if (show) show.addEventListener('click', function (e) {
+      e.preventDefault(); state.padHidden = false; updatePad(); sfx.tick();
     });
   }
 
@@ -513,6 +568,12 @@
   }
   function onAnalog(x, y) {
     if (!state.inGame) return;
+    if (state.game && state.game.sys === 'web') {
+      var T = 0.35;
+      webKey('up', y < -T); webKey('down', y > T);
+      webKey('left', x < -T); webKey('right', x > T);
+      return;
+    }
     var T = 0.4;
     var ax = Math.round(Math.abs(x) * 0x7fff), ay = Math.round(Math.abs(y) * 0x7fff);
     inject(16, x > 0 ? ax : 0);
@@ -550,6 +611,15 @@
     $('#closeDetail').addEventListener('click', closeDetail);
     $('#playBtn').addEventListener('click', launch);
     $('#exitBtn').addEventListener('click', exitGame);
+    $('#fsBtn').addEventListener('click', function () {
+      var d = document, el = d.documentElement;
+      var req = el.requestFullscreen || el.webkitRequestFullscreen || el.mozRequestFullScreen || el.msRequestFullscreen;
+      if (req) {
+        try { req.call(el); } catch (e) { toast('مش قادر أشغّل ملء الشاشة'); }
+        return;
+      }
+      toast('على الآيفون/الآيباد: زرار المشاركة ← «إضافة إلى الشاشة الرئيسية» و بتفتح بملء الشاشة', 4200);
+    });
 
     $('#swSound').addEventListener('click', function (e) {
       state.soundOn = !state.soundOn;

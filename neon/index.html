@@ -275,6 +275,13 @@
 /* PULSE 5 bridge: virtual pad + phone controller + auto start */
 (function () {
   var q = new URLSearchParams(location.search);
+  try {
+    G.settings = G.settings || {};
+    if (q.has('lite')) {
+      G.settings.preset = 'low'; G.settings.post = false; G.settings.autoQuality = true;
+      G.settings.mobile = true; G.settings.traffic = 14; G.settings.peds = 20;
+    }
+  } catch (e) {}
   window.addEventListener('message', function (e) {
     var d = e.data; if (!d || d.t !== 'nb') return;
     try {
