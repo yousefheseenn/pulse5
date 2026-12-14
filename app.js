@@ -3,6 +3,7 @@
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
 
+  var BUILD = '11';
   var state = {
     filter: 'all', sel: 0, list: [], soundOn: true, fx: true,
     inGame: false, game: null, pending: null, revealed: false, launchAt: 0, launchTimer: null,
@@ -228,7 +229,7 @@
     var f = $('#frame');
     f.src = 'about:blank';
     requestAnimationFrame(function () {
-      requestAnimationFrame(function () { f.src = 'play.html?g=' + encodeURIComponent(g.id); });
+      requestAnimationFrame(function () { f.src = 'play.html?g=' + encodeURIComponent(g.id) + '&v=' + BUILD; });
     });
     sfx.launch();
     tell(['st', 'game', g.title]);
