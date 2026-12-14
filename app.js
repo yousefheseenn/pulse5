@@ -1,58 +1,112 @@
 (function () {
   'use strict';
-  const $ = (s, r) => (r || document).querySelector(s);
-  const $$ = (s, r) => Array.prototype.slice.call((r || document).querySelectorAll(s));
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
 
-  const state = {
-    filter: 'all', sel: 0, list: [], soundOn: true,
-    inGame: false, game: null, pending: null,
-    peer: null, conn: null, code: '', paired: false, tries: 0,
-    detailOpen: false, held: {}
+  var state = {
+    filter: 'all', sel: 0, list: [], soundOn: true, fx: true,
+    inGame: false, game: null, pending: null, revealed: false, launchAt: 0, launchTimer: null,
+    peer: null, conn: null, code: '', paired: false, wasPaired: false, tries: 0,
+    detailOpen: false, held: {}, labelToken: 0
   };
 
   /* ---------------- الصوت ---------------- */
-  let ac = null;
+  var ac = null;
   function actx() {
     if (!ac) { try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return null; } }
     if (ac.state === 'suspended') { ac.resume(); }
     return ac;
   }
-  function beep(freq, dur, type, vol, to) {
+  function tone(freq, dur, type, vol, to, delay) {
     if (!state.soundOn) return;
-    const c = actx(); if (!c) return;
-    const t = c.currentTime;
-    const o = c.createOscillator(), g = c.createGain();
+    var c = actx(); if (!c) return;
+    var t = c.currentTime + (delay || 0);
+    var o = c.createOscillator(), g = c.createGain();
     o.type = type || 'sine';
     o.frequency.setValueAtTime(freq, t);
-    if (to) { o.frequency.exponentialRampToValueAtTime(to, t + dur); }
+    if (to) o.frequency.exponentialRampToValueAtTime(to, t + dur);
     g.gain.setValueAtTime(0.0001, t);
-    g.gain.linearRampToValueAtTime(vol == null ? 0.05 : vol, t + 0.012);
+    g.gain.linearRampToValueAtTime(vol == null ? 0.05 : vol, t + 0.014);
     g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
     o.connect(g); g.connect(c.destination);
-    o.start(t); o.stop(t + dur + 0.03);
+    o.start(t); o.stop(t + dur + 0.04);
   }
-  const sfx = {
-    move: () => beep(720, 0.055, 'triangle', 0.035),
-    ok: () => { beep(620, 0.08, 'sine', 0.055); setTimeout(() => beep(980, 0.11, 'sine', 0.045), 65); },
-    back: () => beep(420, 0.09, 'sine', 0.045, 250),
-    launch: () => { beep(300, 0.2, 'sine', 0.05, 900); setTimeout(() => beep(1350, 0.22, 'sine', 0.035), 150); },
-    boot: () => { beep(180, 0.5, 'sine', 0.05, 620); setTimeout(() => beep(640, 0.7, 'sine', 0.03, 1000), 220); }
+  var sfx = {
+    move: function () { tone(1180, 0.045, 'triangle', 0.022); },
+    tick: function () { tone(1500, 0.03, 'sine', 0.016); },
+    ok: function () { tone(660, 0.07, 'sine', 0.045); tone(990, 0.1, 'sine', 0.038, null, 0.06); },
+    back: function () { tone(520, 0.09, 'sine', 0.04, 300); },
+    launch: function () { tone(180, 0.5, 'sine', 0.05, 900); tone(1200, 0.32, 'sine', 0.028, 1800, 0.16); },
+    boot: function () { tone(110, 1.1, 'sine', 0.045, 220); tone(330, 1.3, 'sine', 0.022, 660, 0.12); tone(660, 0.9, 'sine', 0.018, 1320, 0.4); },
+    link: function () { tone(880, 0.09, 'sine', 0.04); tone(1174, 0.09, 'sine', 0.036, null, 0.09); tone(1568, 0.16, 'sine', 0.03, null, 0.18); }
   };
 
-  /* ---------------- المساعدة ---------------- */
   function toast(msg, ms) {
-    const el = $('#toast'); el.textContent = msg; el.classList.add('on');
-    clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.remove('on'), ms || 2200);
+    var el = $('#toast'); el.textContent = msg; el.classList.add('on');
+    clearTimeout(toast._t); toast._t = setTimeout(function () { el.classList.remove('on'); }, ms || 2200);
   }
   function clock() {
-    const d = new Date();
-    const hh = d.getHours(), mm = String(d.getMinutes()).padStart(2, '0');
-    const h12 = ((hh + 11) % 12) + 1;
+    var d = new Date(), hh = d.getHours(), mm = String(d.getMinutes()).padStart(2, '0');
+    var h12 = ((hh + 11) % 12) + 1;
     $('#clock').textContent = h12 + ':' + mm + (hh < 12 ? ' ص' : ' م');
+  }
+  function initBattery() {
+    if (!navigator.getBattery) return;
+    navigator.getBattery().then(function (b) {
+      function upd() {
+        var p = Math.round(b.level * 100);
+        $('#battFill').style.width = p + '%';
+        $('#battText').textContent = p + '%';
+        $('#batt').classList.toggle('low', p < 20 && !b.charging);
+      }
+      upd();
+      b.addEventListener('levelchange', upd);
+      b.addEventListener('chargingchange', upd);
+    }).catch(function () {});
+  }
+
+  /* ---------------- جزيئات الخلفية ---------------- */
+  function initFx() {
+    var c = $('#fx'); if (!c) return;
+    var ctx = c.getContext('2d'), w = 0, h = 0, dpr = Math.min(window.devicePixelRatio || 1, 2), dots = [];
+    function resize() {
+      w = c.clientWidth; h = c.clientHeight;
+      c.width = Math.floor(w * dpr); c.height = Math.floor(h * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    function seed() {
+      dots = [];
+      var n = w < 620 ? 20 : 46;
+      for (var i = 0; i < n; i++) {
+        dots.push({
+          x: Math.random() * w, y: Math.random() * h,
+          r: Math.random() * 1.5 + 0.4,
+          vx: (Math.random() - 0.5) * 0.09,
+          vy: -(Math.random() * 0.16 + 0.03),
+          a: Math.random() * 0.3 + 0.06
+        });
+      }
+    }
+    resize(); seed();
+    window.addEventListener('resize', function () { resize(); seed(); });
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    (function loop() {
+      requestAnimationFrame(loop);
+      if (!state.fx) { ctx.clearRect(0, 0, w, h); return; }
+      ctx.clearRect(0, 0, w, h);
+      for (var i = 0; i < dots.length; i++) {
+        var d = dots[i];
+        d.x += d.vx; d.y += d.vy;
+        if (d.y < -12) { d.y = h + 12; d.x = Math.random() * w; }
+        if (d.x < -12) d.x = w + 12; else if (d.x > w + 12) d.x = -12;
+        ctx.beginPath(); ctx.arc(d.x, d.y, d.r, 0, 6.2832);
+        ctx.fillStyle = 'rgba(255,255,255,' + d.a + ')'; ctx.fill();
+      }
+    })();
   }
 
   /* ---------------- الواجهة ---------------- */
-  const FILTERS = [
+  var FILTERS = [
     { id: 'all', label: 'كل الألعاب' },
     { id: 'nes', label: 'NES' },
     { id: 'snes', label: 'سوبر نينتندو' },
@@ -61,12 +115,12 @@
   ];
 
   function buildChips() {
-    const box = $('#chips'); box.innerHTML = '';
-    FILTERS.forEach(f => {
-      const b = document.createElement('button');
+    var box = $('#chips'); box.innerHTML = '';
+    FILTERS.forEach(function (f) {
+      var b = document.createElement('button');
       b.className = 'chip' + (state.filter === f.id ? ' sel' : '');
       b.textContent = f.label;
-      b.addEventListener('click', () => {
+      b.addEventListener('click', function () {
         if (state.filter === f.id) return;
         state.filter = f.id; state.sel = 0;
         sfx.ok(); buildChips(); buildRail();
@@ -76,19 +130,19 @@
   }
 
   function buildRail() {
-    state.list = state.filter === 'all' ? GAMES.slice() : GAMES.filter(g => g.sys === state.filter);
-    const rail = $('#rail'); rail.innerHTML = '';
-    state.list.forEach((g, i) => {
-      const t = document.createElement('button');
+    state.list = state.filter === 'all' ? GAMES.slice() : GAMES.filter(function (g) { return g.sys === state.filter; });
+    var rail = $('#rail'); rail.innerHTML = '';
+    state.list.forEach(function (g, i) {
+      var t = document.createElement('button');
       t.type = 'button';
       t.className = 'tile';
-      t.style.setProperty('--g1', g.g1);
-      t.style.setProperty('--g2', g.g2);
-      t.innerHTML = '<span class="glyph">' + g.glyph + '</span>' +
-        '<span class="meta"><span class="sys">' + SYSTEMS[g.sys].name + '</span>' +
+      t.style.setProperty('--tg1', g.g1);
+      t.style.setProperty('--tg2', g.g2);
+      t.innerHTML = '<span class="halo"></span><span class="glyph">' + g.glyph + '</span>' +
+        '<span class="meta2"><span class="sys">' + SYSTEMS[g.sys].name + '</span>' +
         '<span class="title">' + g.title + '</span></span>';
-      t.addEventListener('click', () => {
-        if (state.sel !== i) { select(i); } else { openDetail(); }
+      t.addEventListener('click', function () {
+        if (state.sel !== i) select(i); else openDetail();
       });
       rail.appendChild(t);
     });
@@ -96,34 +150,46 @@
     select(state.sel, true);
   }
 
+  function setLabels(g) {
+    var a = $('#rowLabel'), b = $('#subLabel');
+    state.labelToken++;
+    var tok = state.labelToken;
+    a.classList.add('swap'); b.classList.add('swap');
+    setTimeout(function () {
+      if (tok !== state.labelToken) return;
+      a.textContent = g.title;
+      b.textContent = SYSTEMS[g.sys].label + ' • ' + g.genre + ' • ' + g.year;
+      a.classList.remove('swap'); b.classList.remove('swap');
+    }, 130);
+  }
+
   function select(i, silent) {
-    const list = state.list;
+    var list = state.list;
     if (!list.length) return;
     state.sel = ((i % list.length) + list.length) % list.length;
-    const tiles = $$('.tile');
-    tiles.forEach((el, k) => el.classList.toggle('sel', k === state.sel));
-    const g = list[state.sel];
-    $('#rowLabel').textContent = g.title;
-    $('#subLabel').textContent = SYSTEMS[g.sys].label + ' • ' + g.genre + ' • ' + g.year;
-    const root = document.documentElement.style;
+    var tiles = $$('.tile');
+    tiles.forEach(function (el, k) { el.classList.toggle('sel', k === state.sel); });
+    var g = list[state.sel];
+    setLabels(g);
+    var root = document.documentElement.style;
     root.setProperty('--g1', g.g1);
     root.setProperty('--g2', g.g2);
-    const el = tiles[state.sel];
+    var el = tiles[state.sel];
     if (el && el.scrollIntoView) {
       try { el.scrollIntoView({ inline: 'center', block: 'nearest', behavior: silent ? 'auto' : 'smooth' }); } catch (e) {}
     }
     if (!silent) sfx.move();
   }
-
   function step(dir) { select(state.sel + dir); }
 
   /* ---------------- تفاصيل اللعبة ---------------- */
   function openDetail() {
-    const g = state.list[state.sel];
+    var g = state.list[state.sel];
     if (!g) return;
     state.pending = g;
-    $('#dArt').textContent = g.glyph;
-    $('#dArt').style.background = 'linear-gradient(155deg,' + g.g1 + ',' + g.g2 + ')';
+    var art = $('#dArt');
+    art.textContent = g.glyph;
+    art.style.background = 'linear-gradient(155deg,' + g.g1 + ',' + g.g2 + ')';
     $('#dTitle').textContent = g.title;
     $('#dSub').textContent = g.ar + ' — ' + SYSTEMS[g.sys].label;
     $('#dSys').textContent = SYSTEMS[g.sys].name;
@@ -145,33 +211,51 @@
 
   /* ---------------- تشغيل اللعبة ---------------- */
   function launch() {
-    const g = state.pending;
+    var g = state.pending;
     if (!g) return;
-    state.inGame = true;
-    state.game = g;
+    state.inGame = true; state.game = g; state.revealed = false; state.launchAt = Date.now();
     $('#detail').classList.remove('on');
     state.detailOpen = false;
-    $('#app').classList.add('hidden');
-    $('#frame').src = 'play.html?g=' + encodeURIComponent(g.id);
+    $('#app').classList.remove('ready');
+    $('#lTitle').textContent = g.title;
+    $('#launch').classList.add('on');
     $('#frameWrap').classList.add('on');
-    $('#exitBtn').classList.add('on');
-    $('#padState').classList.toggle('on', state.paired);
+    $('#frameWrap').classList.remove('vis');
+    $('#exitBtn').classList.remove('on');
+    $('#frame').src = 'play.html?g=' + encodeURIComponent(g.id);
     sfx.launch();
     tell(['st', 'game', g.title]);
+    clearTimeout(state.launchTimer);
+    state.launchTimer = setTimeout(revealGame, 22000);
+  }
+  function revealGame() {
+    if (!state.inGame || state.revealed) return;
+    state.revealed = true;
+    clearTimeout(state.launchTimer);
+    var wait = Math.max(0, 650 - (Date.now() - state.launchAt));
+    setTimeout(function () {
+      $('#launch').classList.remove('on');
+      $('#frameWrap').classList.add('vis');
+      $('#exitBtn').classList.add('on');
+      $('#padState').classList.toggle('on', state.paired);
+    }, wait);
   }
   function exitGame() {
     if (!state.inGame) return;
-    state.inGame = false; state.game = null;
+    state.inGame = false; state.game = null; state.revealed = false;
+    clearTimeout(state.launchTimer);
     $('#frame').src = 'about:blank';
+    $('#frameWrap').classList.remove('vis');
     $('#frameWrap').classList.remove('on');
+    $('#launch').classList.remove('on');
     $('#exitBtn').classList.remove('on');
     $('#padState').classList.remove('on');
-    $('#app').classList.remove('hidden');
+    $('#app').classList.add('ready');
     tell(['st', 'menu']);
     sfx.back();
   }
   function inject(i, v) {
-    const f = $('#frame');
+    var f = $('#frame');
     try {
       if (f.contentWindow && typeof f.contentWindow.__inject === 'function') f.contentWindow.__inject(i, v);
     } catch (e) {}
@@ -179,90 +263,88 @@
 
   /* ---------------- ربط الموبايل ---------------- */
   function controllerURL() {
-    let p = location.pathname.replace(/index\.html$/i, '');
+    var p = location.pathname.replace(/index\.html$/i, '');
     if (!/\/$/.test(p)) p = p.replace(/[^/]*$/, '');
     return location.origin + p + 'controller.html#' + state.code;
   }
+  function renderCode() {
+    var el = $('#codeText'); el.innerHTML = '';
+    state.code.split('').forEach(function (c, i) {
+      var s = document.createElement('span');
+      s.textContent = c;
+      s.style.animationDelay = (i * 45) + 'ms';
+      el.appendChild(s);
+    });
+  }
   function setPairStatus(txt, ok) {
-    const el = $('#pairStatus');
+    var el = $('#pairStatus');
     el.textContent = txt;
     el.style.color = ok ? '#9fe3b0' : '#ffd28a';
-    const pill = $('#pairBtn');
-    pill.classList.toggle('on', !!ok);
+    $('#pairBtn').classList.toggle('on', !!ok);
     $('#pairBtnText').textContent = ok ? 'الموبايل متوصل' : 'اربط الموبايل';
     $('#padState').textContent = ok ? 'الدراع: متوصل ✓' : 'الدراع: مش متوصل';
     $('#setPadState').textContent = ok ? 'متوصل ✓' : 'مش متوصل';
+    $('#pair').classList.toggle('linked', !!ok);
+    if (ok && !state.wasPaired) { state.wasPaired = true; sfx.link(); }
+    if (!ok) state.wasPaired = false;
   }
   function genCode() {
-    const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-    let s = '';
-    for (let i = 0; i < 6; i++) s += A[Math.floor(Math.random() * A.length)];
+    var A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', s = '';
+    for (var i = 0; i < 6; i++) s += A[Math.floor(Math.random() * A.length)];
     return s;
   }
   function drawQR() {
-    const el = $('#qr');
-    const url = controllerURL();
+    var el = $('#qr');
+    var url = controllerURL();
     $('#pairUrl').textContent = url;
     el.innerHTML = '';
     try {
-      const qr = qrcode(0, 'M');
-      qr.addData(url);
-      qr.make();
+      var qr = qrcode(0, 'M');
+      qr.addData(url); qr.make();
       el.innerHTML = qr.createSvgTag({ cellSize: 6, margin: 1, scalable: true });
-    } catch (e) {
-      el.textContent = 'QR مش متاح — افتح اللينك تحت';
-    }
+    } catch (e) { el.textContent = 'QR مش متاح — افتح اللينك تحت'; }
   }
   function startPeer() {
     if (!window.Peer) { setPairStatus('مكتبة الاتصال مش محمّلة', false); return; }
     if (state.peer) { try { state.peer.destroy(); } catch (e) {} state.peer = null; }
     state.code = genCode();
-    state.paired = false;
-    state.conn = null;
-    $('#codeText').textContent = state.code;
+    state.paired = false; state.wasPaired = false; state.conn = null;
+    renderCode();
     drawQR();
     setPairStatus('بجهّز الاتصال…', false);
 
-    const peer = new Peer('p5x-' + state.code, { debug: 0 });
+    var peer = new Peer('p5x-' + state.code, { debug: 0 });
     state.peer = peer;
-
-    peer.on('open', () => { setPairStatus('مستني الموبايل يصوّر الكود…', false); });
-    peer.on('connection', (conn) => {
+    peer.on('open', function () { setPairStatus('مستني الموبايل يصوّر الكود…', false); });
+    peer.on('connection', function (conn) {
       state.conn = conn;
-      conn.on('open', () => {
+      conn.on('open', function () {
         state.paired = true;
         setPairStatus('الموبايل اتوصل ✓', true);
         $('#padState').classList.toggle('on', state.inGame);
-        sfx.ok();
         tell(['st', state.inGame ? 'game' : 'menu', state.game ? state.game.title : '']);
       });
       conn.on('data', onPhoneData);
-      conn.on('close', () => {
+      conn.on('close', function () {
         state.paired = false; state.conn = null;
         setPairStatus('الموبايل فصل — اعمل كود جديد', false);
         $('#padState').classList.remove('on');
       });
-      conn.on('error', () => setPairStatus('في مشكلة في الاتصال', false));
+      conn.on('error', function () { setPairStatus('في مشكلة في الاتصال', false); });
     });
-    peer.on('error', (err) => {
-      const t = (err && err.type) || 'unknown';
-      if (t === 'unavailable-id' && state.tries < 3) {
-        state.tries++;
-        startPeer();
-        return;
-      }
+    peer.on('error', function (err) {
+      var t = (err && err.type) || 'unknown';
+      if (t === 'unavailable-id' && state.tries < 3) { state.tries++; startPeer(); return; }
       if (t === 'peer-unavailable') return;
-      setPairStatus('خطأ في الشبكة: ' + t + ' — جرّب "كود جديد"', false);
+      setPairStatus('خطأ في الشبكة: ' + t + ' — جرّب «كود جديد»', false);
     });
-    peer.on('disconnected', () => { try { peer.reconnect(); } catch (e) {} });
+    peer.on('disconnected', function () { try { peer.reconnect(); } catch (e) {} });
     startRelay();
   }
   function tell(msg) {
     try { if (state.conn && state.conn.open) state.conn.send(msg); } catch (e) {}
     try { if (mq && mq.connected) mq.publish(topic('scr'), JSON.stringify(msg)); } catch (e) {}
   }
-
-  /* ---- قناة احتياطية (ريلاي) لما WebRTC ميتوصلش ---- */
   var mq = null, mqTimer = null;
   function topic(kind) { return 'pulse5/v1/' + state.code + '/' + kind; }
   function startRelay() {
@@ -293,15 +375,15 @@
   }
 
   /* ---------------- إدخال الموبايل ---------------- */
-  const MAP = {
-    nes:  { cross: 8, circle: 0 },
+  var MAP = {
+    nes: { cross: 8, circle: 0 },
     snes: { cross: 0, circle: 8, square: 1, triangle: 9 },
-    gen:  { cross: 8, circle: 0, square: 1, triangle: 9 },
-    gba:  { cross: 8, circle: 0 }
+    gen: { cross: 8, circle: 0, square: 1, triangle: 9 },
+    gba: { cross: 8, circle: 0 }
   };
   function gameButton(name) {
-    const g = state.game; if (!g) return null;
-    const m = MAP[g.sys] || MAP.nes;
+    var g = state.game; if (!g) return null;
+    var m = MAP[g.sys] || MAP.nes;
     if (name === 'up') return 4;
     if (name === 'down') return 5;
     if (name === 'left') return 6;
@@ -315,10 +397,14 @@
     return (name in m) ? m[name] : null;
   }
   function clearHold(name) {
-    const h = state.held[name];
+    var h = state.held[name];
     if (h) { clearTimeout(h.t); clearInterval(h.i); delete state.held[name]; }
   }
   function menuAction(name) {
+    if (state.inGame) {
+      if (name === 'circle') { return false; }
+      return false;
+    }
     if (state.detailOpen) {
       if (name === 'cross') { launch(); return true; }
       if (name === 'circle') { closeDetail(); return true; }
@@ -338,11 +424,11 @@
   }
   function onPhoneData(d) {
     if (!Array.isArray(d)) return;
-    const kind = d[0];
+    var kind = d[0];
     if (kind === 'b') {
-      const name = d[1], down = !!d[2];
+      var name = d[1], down = !!d[2];
       if (state.inGame) {
-        const idx = gameButton(name);
+        var idx = gameButton(name);
         if (idx == null) return;
         inject(idx, down ? 1 : 0);
         return;
@@ -351,9 +437,9 @@
       if (menuAction(name)) {
         if (name === 'left' || name === 'right') {
           clearHold(name);
-          const h = { t: null, i: null };
-          h.t = setTimeout(() => {
-            h.i = setInterval(() => { step(name === 'left' ? 1 : -1); }, 150);
+          var h = { t: null, i: null };
+          h.t = setTimeout(function () {
+            h.i = setInterval(function () { step(name === 'left' ? 1 : -1); }, 150);
           }, 420);
           state.held[name] = h;
         }
@@ -361,15 +447,15 @@
     } else if (kind === 'a') {
       onAnalog(d[1], d[2]);
     } else if (kind === 'sys') {
-      if (d[1] === 'home') { exitGame(); }
+      if (d[1] === 'home') exitGame();
     } else if (kind === 'hi') {
       tell(['st', state.inGame ? 'game' : 'menu', state.game ? state.game.title : '']);
     }
   }
   function onAnalog(x, y) {
     if (!state.inGame) return;
-    const T = 0.4;
-    const ax = Math.round(Math.abs(x) * 0x7fff), ay = Math.round(Math.abs(y) * 0x7fff);
+    var T = 0.4;
+    var ax = Math.round(Math.abs(x) * 0x7fff), ay = Math.round(Math.abs(y) * 0x7fff);
     inject(16, x > 0 ? ax : 0);
     inject(17, x < 0 ? ax : 0);
     inject(18, y > 0 ? ay : 0);
@@ -384,7 +470,7 @@
   function openPair() {
     $('#pair').classList.add('on');
     if (!state.peer || !state.code) startPeer();
-    else drawQR();
+    else { drawQR(); renderCode(); }
     sfx.ok();
   }
   function closeSheets() {
@@ -398,26 +484,28 @@
     $('#pairBtn').addEventListener('click', openPair);
     $('#pairBtn2').addEventListener('click', openPair);
     $('#closePair').addEventListener('click', closeSheets);
-    $('#newCode').addEventListener('click', () => { state.tries = 0; startPeer(); });
-    $('#settingsBtn').addEventListener('click', () => { $('#settings').classList.add('on'); sfx.ok(); });
+    $('#newCode').addEventListener('click', function () { state.tries = 0; startPeer(); });
+    $('#settingsBtn').addEventListener('click', function () { $('#settings').classList.add('on'); sfx.ok(); });
     $('#closeSettings').addEventListener('click', closeSheets);
-    $('#aboutBtn').addEventListener('click', () => window.open('about.html', '_blank'));
+    $('#aboutBtn').addEventListener('click', function () { window.open('about.html', '_blank'); });
     $('#closeDetail').addEventListener('click', closeDetail);
     $('#playBtn').addEventListener('click', launch);
     $('#exitBtn').addEventListener('click', exitGame);
 
-    $('#swSound').addEventListener('click', (e) => {
+    $('#swSound').addEventListener('click', function (e) {
       state.soundOn = !state.soundOn;
       e.currentTarget.classList.toggle('on', state.soundOn);
       if (state.soundOn) sfx.ok();
     });
-    $('#swVibe').addEventListener('click', (e) => {
-      const el = e.currentTarget;
-      el.classList.toggle('on');
-      if (navigator.vibrate) navigator.vibrate(30);
+    $('#swFx').addEventListener('click', function (e) {
+      state.fx = !state.fx;
+      e.currentTarget.classList.toggle('on', state.fx);
+      $('#fx').style.opacity = state.fx ? '.55' : '0';
+      $('#grain').style.opacity = state.fx ? '.18' : '.08';
+      sfx.tick();
     });
 
-    document.addEventListener('keydown', (e) => {
+    document.addEventListener('keydown', function (e) {
       if (state.inGame) return;
       if (e.key === 'ArrowLeft') { step(1); e.preventDefault(); }
       else if (e.key === 'ArrowRight') { step(-1); e.preventDefault(); }
@@ -429,30 +517,30 @@
       }
     });
 
-    const boot = $('#boot');
-    const go = () => {
-      if (boot.classList.contains('gone')) return;
+    var boot = $('#boot'), started = false;
+    function go() {
+      if (started) return;
+      started = true;
       actx(); sfx.boot();
       boot.classList.add('gone');
-      setTimeout(() => { $('#app').classList.remove('hidden'); }, 50);
-    };
+      setTimeout(function () { $('#app').classList.add('ready'); }, 240);
+    }
     boot.addEventListener('click', go);
     document.addEventListener('pointerdown', go, { once: true });
 
-    document.addEventListener('visibilitychange', () => {
-      if (!document.hidden && state.conn && !state.conn.open && state.peer && !state.peer.destroyed) {
-        setPairStatus('بجرّب أعيد الاتصال…', false);
-      }
+    window.addEventListener('message', function (e) {
+      if (!e.data) return;
+      if (e.data.t === 'ready') revealGame();
     });
   }
 
-  /* ---------------- بدء ---------------- */
   function init() {
-    $('#app').classList.add('hidden');
     $('#setCount').textContent = GAMES.length + ' لعبة';
     buildChips();
     buildRail();
     clock(); setInterval(clock, 20000);
+    initBattery();
+    initFx();
     setPairStatus('مش متوصل', false);
     bind();
   }

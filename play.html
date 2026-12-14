@@ -45,6 +45,7 @@
   window.EJS_gameID = 1 + GAMES.map(function (x) { return x.id; }).indexOf(g.id);
   window.EJS_pathtodata = 'https://cdn.emulatorjs.org/stable/data/';
   window.EJS_color = '#3b82f6';
+  window.EJS_backgroundBlur = false;
   window.EJS_backgroundColor = '#05070a';
   window.EJS_startOnLoaded = false;
   window.EJS_startButtonName = 'ابدأ اللعب';
@@ -54,9 +55,11 @@
     gamepad: false, cheat: false, screenRecord: false,
     saveSavFiles: false, loadSavFiles: false, cacheManager: false, exitEmulation: false
   };
+  function tell(t) { try { parent.postMessage({ t: t }, '*'); } catch (e) {} }
   window.EJS_ready = function () {
     var l = document.getElementById('load');
-    if (l) l.style.display = 'none';
+    if (l) { l.style.transition = 'opacity .4s ease'; l.style.opacity = '0'; setTimeout(function(){ l.style.display='none'; }, 420); }
+    tell('ready');
   };
 
   var pressed = {};
@@ -78,6 +81,7 @@
         err.style.display = 'block';
         err.textContent = 'مش قادر أحمّل محرّك المحاكاة من الإنترنت. اتأكد من الاتصال و أعد تحميل الصفحة.';
       }
+      tell('ready');
     }
   }, 25000);
 })();

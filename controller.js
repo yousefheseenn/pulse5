@@ -5,7 +5,9 @@
 
   function status(txt, ok) {
     $('#statusText').textContent = txt;
-    $('#status').classList.toggle('ok', !!ok);
+    var s = $('#status');
+    s.classList.toggle('ok', !!ok);
+    s.classList.toggle('wait', !ok);
   }
   function vibe(ms) { if (navigator.vibrate) { try { navigator.vibrate(ms || 12); } catch (e) {} } }
   function send(msg) {
@@ -107,12 +109,14 @@
   }
   function stickEnd() {
     stickPointer = null;
+    stick.classList.remove('active');
     knob.style.transform = 'translate(-50%,-50%)';
     lastX = 0; lastY = 0;
     flush();
   }
   stick.addEventListener('pointerdown', function (e) {
     e.preventDefault();
+    stick.classList.add('active');
     stickPointer = e.pointerId;
     try { stick.setPointerCapture(e.pointerId); } catch (err) {}
     stickAt(e);

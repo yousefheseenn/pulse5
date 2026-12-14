@@ -3,18 +3,23 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
-<meta name="theme-color" content="#05070c">
+<meta name="theme-color" content="#04060a">
 <title>PULSE 5 — كونسول في المتصفح</title>
-<link rel="stylesheet" href="style.css?v=3">
+<link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
 <div id="glow"></div>
+<div id="veil"></div>
+<canvas id="fx"></canvas>
 <div id="grain"></div>
 
 <div id="boot">
-  <div class="logo"><span class="mark">5</span><span class="word">PULSE</span></div>
-  <p>اضغط في أي مكان للبدء</p>
-  <div class="hint">كونسول في المتصفح — التابلت شاشة، والموبايل دراع</div>
+  <div class="bootInner">
+    <div class="mark"><span>5</span><i class="sweep"></i></div>
+    <div class="word">PULSE</div>
+    <div class="tag">كونسول في المتصفح — الشاشة الكبيرة بيلعب، و الموبايل دراع</div>
+    <div class="press">اضغط في أي مكان للبدء</div>
+  </div>
 </div>
 
 <div id="app">
@@ -27,7 +32,10 @@
       <button class="pill" id="pairBtn"><span class="dot"></span><span id="pairBtnText">اربط الموبايل</span></button>
       <button class="pill" id="settingsBtn">الإعدادات</button>
       <button class="pill" id="aboutBtn">عن الموقع</button>
+    </div>
+    <div class="meta">
       <span id="clock">--:--</span>
+      <span class="batt" id="batt"><span class="battBody"><span class="battFill" id="battFill" style="width:100%"></span></span><span id="battText">100%</span></span>
     </div>
   </header>
 
@@ -44,7 +52,7 @@
     <span><span class="key">◀</span><span class="key">▶</span> تنقّل</span>
     <span><b>✕</b> اختيار</span>
     <span><b>○</b> رجوع</span>
-    <span>من الموبايل: بعد ما تربطه</span>
+    <span><b>Select</b> ربط الموبايل</span>
   </footer>
 </div>
 
@@ -94,7 +102,7 @@
   <div class="card">
     <h2 style="margin:0 0 10px">الإعدادات</h2>
     <div class="row"><span>أصوات الواجهة</span><button class="switch on" id="swSound"></button></div>
-    <div class="row"><span>اهتزاز الموبايل مع الأزرار</span><button class="switch on" id="swVibe"></button></div>
+    <div class="row"><span>خلفية متحركة</span><button class="switch on" id="swFx"></button></div>
     <div class="row"><span>حالة الدراع</span><b id="setPadState">مش متوصل</b></div>
     <div class="row"><span>عدد الألعاب</span><b id="setCount"></b></div>
     <div class="actions" style="margin-top:18px">
@@ -103,15 +111,17 @@
   </div>
 </div>
 
+<div id="launch"><div class="lc"><div class="ring"></div><div class="lt" id="lTitle"></div><div class="lp">بنجهّز اللعبة…</div></div></div>
+
 <div id="frameWrap"><iframe id="frame" allow="autoplay; fullscreen; gamepad" title="اللعبة"></iframe></div>
 <button id="exitBtn">✕ خروج من اللعبة</button>
 <div id="padState">الدراع: متوصل</div>
 <div id="toast"></div>
 
-<script src="qrcode.min.js?v=3"></script>
-<script src="peerjs.min.js?v=3"></script>
-<script src="data.js?v=3"></script>
-<script src="mqtt.min.js?v=3"></script>
-<script src="app.js?v=3"></script>
+<script src="qrcode.min.js?v=4"></script>
+<script src="peerjs.min.js?v=4"></script>
+<script src="data.js?v=4"></script>
+<script src="mqtt.min.js?v=4"></script>
+<script src="app.js?v=4"></script>
 </body>
 </html>
