@@ -61,23 +61,13 @@
   function waitForStartScreen() {
     var t0 = Date.now();
     (function poll() {
-      var em = window.EJS_emulator;
-      var ok = !!(em && em.started);
+      var btn = document.querySelector('.ejs_start_button');
+      var ok = !!(btn && btn.offsetWidth > 40);
       if (ok || Date.now() - t0 > 16000) { setTimeout(postReady, 250); return; }
       setTimeout(poll, 140);
     })();
   }
-  var autoTries = 0;
-  function autoStart() {
-    if (autoTries++ > 80) return;
-    var em = window.EJS_emulator;
-    if (em && em.started) return;
-    var b = document.querySelector('.ejs_start_button');
-    if (b) { try { b.click(); } catch (e) {} }
-    setTimeout(autoStart, 220);
-  }
   window.EJS_ready = function () {
-    setTimeout(autoStart, 250);
     var l = document.getElementById('load');
     if (l) { l.style.transition = 'opacity .35s ease'; l.style.opacity = '0'; setTimeout(function () { l.style.display = 'none'; }, 360); }
     waitForStartScreen();
