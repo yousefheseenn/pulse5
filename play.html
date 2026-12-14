@@ -47,7 +47,7 @@
   window.EJS_color = '#3b82f6';
   window.EJS_backgroundBlur = false;
   window.EJS_backgroundColor = '#05070a';
-  window.EJS_startOnLoaded = false;
+  window.EJS_startOnLoaded = true;
   window.EJS_startButtonName = 'ابدأ اللعب';
   window.EJS_browserMode = 'desktop';
   window.EJS_defaultOptions = { 'virtual-gamepad': 'disabled' };
@@ -61,9 +61,8 @@
   function waitForStartScreen() {
     var t0 = Date.now();
     (function poll() {
-      var btn = document.querySelector('.ejs_start_button');
       var em = window.EJS_emulator;
-      var ok = (btn && btn.offsetWidth > 20 && btn.offsetHeight > 20) || (em && em.started);
+      var ok = !!(em && em.started);
       if (ok || Date.now() - t0 > 16000) { setTimeout(postReady, 250); return; }
       setTimeout(poll, 140);
     })();

@@ -238,6 +238,7 @@
       $('#frameWrap').classList.add('vis');
       $('#exitBtn').classList.add('on');
       $('#padState').classList.toggle('on', state.paired);
+      setTimeout(function () { toast('لو صوت اللعبة مش شغال، المس الشاشة مرة واحدة'); }, 900);
     }, wait);
   }
   function exitGame() {
