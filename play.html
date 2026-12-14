@@ -7,8 +7,8 @@
 <style>
   html,body{margin:0;height:100%;background:#05070a;overflow:hidden;
     font-family:"Segoe UI","Noto Sans Arabic",system-ui,sans-serif;color:#fff}
-  #game{position:absolute;inset:0}
-  #game .ejs_game{width:100%!important;height:100%!important}
+  #game{position:absolute;inset:0;display:flex}
+  #game > div{width:100%!important;height:100%!important}
   #load{position:absolute;inset:0;display:grid;place-items:center;text-align:center;
     background:radial-gradient(60% 60% at 50% 40%,#12203a,#05070a);z-index:9;padding:24px}
   #load h3{margin:0 0 8px;font-size:18px;font-weight:700}
@@ -47,7 +47,7 @@
   window.EJS_color = '#3b82f6';
   window.EJS_backgroundBlur = false;
   window.EJS_backgroundColor = '#05070a';
-  window.EJS_startOnLoaded = true;
+  window.EJS_startOnLoaded = false;
   window.EJS_startButtonName = 'ابدأ اللعب';
   window.EJS_browserMode = 'desktop';
   window.EJS_defaultOptions = { 'virtual-gamepad': 'disabled' };
@@ -67,7 +67,17 @@
       setTimeout(poll, 140);
     })();
   }
+  var autoTries = 0;
+  function autoStart() {
+    if (autoTries++ > 80) return;
+    var em = window.EJS_emulator;
+    if (em && em.started) return;
+    var b = document.querySelector('.ejs_start_button');
+    if (b) { try { b.click(); } catch (e) {} }
+    setTimeout(autoStart, 220);
+  }
   window.EJS_ready = function () {
+    setTimeout(autoStart, 250);
     var l = document.getElementById('load');
     if (l) { l.style.transition = 'opacity .35s ease'; l.style.opacity = '0'; setTimeout(function () { l.style.display = 'none'; }, 360); }
     waitForStartScreen();
