@@ -247,7 +247,7 @@
       $('#exitBtn').classList.add('on');
       $('#padState').classList.toggle('on', state.paired);
       updatePad();
-      setTimeout(function () { toast('لو صوت اللعبة مش شغال، المس الشاشة مرة واحدة'); }, 900);
+      setTimeout(function () { toast('المس الشاشة مرة واحدة عشان اللعبة تبدأ و يشتغل الصوت'); }, 900);
     }, wait);
   }
   function exitGame() {
